@@ -1,0 +1,92 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
+import { authErrorMessage } from "./errors";
+import {
+  ACCESS_TOKEN_KEY,
+  clearStoredToken,
+  getStoredToken,
+  setStoredToken,
+} from "./storage";
+
+describe("authErrorMessage", () => {
+  it("возвращает понятное сообщение для неверного входа", () => {
+    expect(authErrorMessage(new ApiError(401, "bad"), "login")).toBe(
+      "Неверный e-mail или пароль",
+    );
+  });
+
+  it("возвращает detail сервера для занятого e-mail при регистрации", () => {
+    expect(
+      authErrorMessage(
+        new ApiError(400, "Пользователь с таким email уже существует"),
+        "register",
+      ),
+    ).toBe("Пользователь с таким email уже существует");
+    expect(authErrorMessage(new ApiError(400, undefined), "register")).toBe(
+      "Пользователь с таким e-mail уже существует",
+    );
+  });
+
+  it("обрабатывает лимит запросов, недоступность сервера и прочие ошибки", () => {
+    expect(authErrorMessage(new ApiError(429, "limit"), "login")).toBe(
+      "Слишком много попыток. Повторите позже.",
+    );
+    expect(authErrorMessage(new ApiError(0, undefined), "login")).toBe(
+      "Не удалось подключиться к серверу. Проверьте соединение и попробуйте ещё раз.",
+    );
+    expect(authErrorMessage(new ApiError(500, "Внутренняя ошибка"), "login")).toBe(
+      "Внутренняя ошибка",
+    );
+    expect(authErrorMessage(new Error("unknown"), "register")).toBe(
+      "Не удалось выполнить запрос. Попробуйте ещё раз.",
+    );
+  });
+});
+
+describe("хранилище токена", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("без window безопасно возвращает null и ничего не делает", () => {
+    expect(getStoredToken()).toBeNull();
+    expect(() => setStoredToken("token")).not.toThrow();
+    expect(() => clearStoredToken()).not.toThrow();
+  });
+
+  it("сохраняет, читает и удаляет токен через localStorage", () => {
+    const store = new Map<string, string>();
+    const localStorage = {
+      getItem: vi.fn((key: string) => store.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => store.set(key, value)),
+      removeItem: vi.fn((key: string) => store.delete(key)),
+    };
+    vi.stubGlobal("window", { localStorage });
+
+    setStoredToken("jwt-token");
+    expect(localStorage.setItem).toHaveBeenCalledWith(ACCESS_TOKEN_KEY, "jwt-token");
+    expect(getStoredToken()).toBe("jwt-token");
+    clearStoredToken();
+    expect(localStorage.removeItem).toHaveBeenCalledWith(ACCESS_TOKEN_KEY);
+    expect(getStoredToken()).toBeNull();
+  });
+
+  it("переживает исключения localStorage", () => {
+    const localStorage = {
+      getItem: vi.fn(() => {
+        throw new Error("SecurityError");
+      }),
+      setItem: vi.fn(() => {
+        throw new Error("QuotaExceededError");
+      }),
+      removeItem: vi.fn(() => {
+        throw new Error("SecurityError");
+      }),
+    };
+    vi.stubGlobal("window", { localStorage });
+
+    expect(getStoredToken()).toBeNull();
+    expect(() => setStoredToken("token")).not.toThrow();
+    expect(() => clearStoredToken()).not.toThrow();
+  });
+});
