@@ -7,7 +7,15 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  level: UserLevel | null;
+  equipment: string[];
+  injuries: string[];
+}
+
+export interface ProfileUpdate {
   level?: UserLevel | null;
+  equipment?: string[] | null;
+  injuries?: string[] | null;
 }
 
 export interface Token {
@@ -34,6 +42,8 @@ export interface FormDataResponse {
   muscles: string[];
   equipment: string[];
   injuries: string[];
+  levels: UserLevel[];
+  types: string[];
 }
 
 export interface Exercise {
@@ -48,14 +58,25 @@ export interface Exercise {
   features?: Record<string, number | string>;
 }
 
-export interface ExerciseOut {
+export interface WorkoutExercise {
   id: number;
+  workout_item_id: number;
   title: string;
   desc?: string | null;
   body_part: string;
   equipment: string;
+  level: UserLevel;
   type: string;
   slot_type: string;
+  xai: string;
+  safety_verified: boolean;
+}
+
+export interface SafetySummary {
+  applied_injuries: string[];
+  blocked_flags: string[];
+  excluded_count: number;
+  safety_guarantee: string;
 }
 
 export interface ExerciseSearchParams {
@@ -78,26 +99,31 @@ export interface GenerateWorkoutRequest {
   target_muscles: string[];
   duration: number;
   user_level_str: UserLevel;
-  equipment?: string[];
-  injuries?: string[];
+  equipment?: string[] | null;
+  injuries?: string[] | null;
 }
 
 export interface WorkoutResponse {
+  workout_id: number;
   error: boolean;
-  message?: string | null;
-  plan: ExerciseOut[];
-  cooldown: ExerciseOut[];
+  message: string | null;
+  plan: WorkoutExercise[];
+  cooldown: WorkoutExercise[];
+  safety: SafetySummary;
 }
 
 export interface WorkoutDetails {
   id: number;
   date: string;
   plan_data: Record<string, unknown>;
+  safety: SafetySummary;
   items: Array<{
-    id: number;
+    workout_item_id: number;
     order: number;
     slot_type: string;
     is_skipped: boolean;
+    rating: number | null;
+    xai: string;
     exercise: Exercise;
   }>;
 }
@@ -106,10 +132,27 @@ export interface FeedbackCreate {
   workout_item_id: number;
   rating: number;
   difficulty?: FeedbackDifficulty | null;
+  comment?: string | null;
 }
 
 export interface FeedbackResult {
   success: boolean;
+  workout_item_id: number;
+  rating: number;
+  is_skipped: boolean;
+  message: string;
+}
+
+export interface ReplaceWorkoutItemRequest {
+  equipment?: string[] | null;
+  injuries?: string[] | null;
+}
+
+export interface ReplacementResponse {
+  workout_item_id: number;
+  previous_exercise: WorkoutExercise;
+  exercise: WorkoutExercise;
+  message: string;
 }
 
 export interface WorkoutHistoryEntry {
@@ -119,7 +162,13 @@ export interface WorkoutHistoryEntry {
   muscles?: string[];
   level?: string;
   exercises_count: number;
-  exercises: Array<{ title: string; skipped: boolean }>;
+  exercises: Array<{
+    workout_item_id: number;
+    exercise_id: number;
+    title: string;
+    rating: number | null;
+    skipped: boolean;
+  }>;
 }
 
 export interface WorkoutStats {
@@ -145,6 +194,15 @@ export interface InjuryInput {
 }
 
 export interface Injury extends InjuryInput {
+  id: number;
+}
+
+export interface EquipmentInput {
+  name: string;
+  word: string;
+}
+
+export interface Equipment extends EquipmentInput {
   id: number;
 }
 
@@ -175,7 +233,24 @@ export interface AuditLogEntry {
   detail?: string | null;
 }
 
-export type AdminStats = Record<string, unknown>;
+export interface AdminStats {
+  users_total: number;
+  workouts_total: number;
+  exercises_total: number;
+  feedback_total: number;
+  active_settings?: number;
+  [key: string]: unknown;
+}
+
+export interface HealthResponse {
+  status: string;
+  version: string;
+}
+
+export interface DbHealthResponse {
+  status: string;
+  database: string;
+}
 
 export interface PageParams {
   skip?: number;

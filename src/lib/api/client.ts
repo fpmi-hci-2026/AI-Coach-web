@@ -1,9 +1,12 @@
 import type {
   AdminStats,
   AuditLogEntry,
+  DbHealthResponse,
   DeletedResponse,
   DifficultyWord,
   DifficultyWordInput,
+  Equipment,
+  EquipmentInput,
   Exercise,
   ExerciseSearchParams,
   ExerciseSearchResult,
@@ -11,11 +14,15 @@ import type {
   FeedbackResult,
   FormDataResponse,
   GenerateWorkoutRequest,
+  HealthResponse,
   Injury,
   InjuryInput,
   MessageResponse,
   PageParams,
+  ProfileUpdate,
   RegisterPayload,
+  ReplacementResponse,
+  ReplaceWorkoutItemRequest,
   SystemSettings,
   SystemSettingsInput,
   Token,
@@ -166,6 +173,17 @@ async function request<T>(
 }
 
 export const api = {
+  // System
+  async health(): Promise<HealthResponse> {
+    const { data } = await request<HealthResponse>("/health");
+    return data;
+  },
+
+  async healthDb(): Promise<DbHealthResponse> {
+    const { data } = await request<DbHealthResponse>("/health/db");
+    return data;
+  },
+
   // Auth
   async register(payload: RegisterPayload): Promise<User> {
     const { data } = await request<User>("/api/users/register", {
@@ -188,6 +206,15 @@ export const api = {
 
   async me(token: string, signal?: AbortSignal): Promise<User> {
     const { data } = await request<User>("/api/users/me", { token, signal });
+    return data;
+  },
+
+  async updateProfile(payload: ProfileUpdate, token: string): Promise<User> {
+    const { data } = await request<User>("/api/users/me/profile", {
+      method: "PUT",
+      token,
+      json: payload,
+    });
     return data;
   },
 
@@ -228,6 +255,22 @@ export const api = {
       token,
       json: payload,
     });
+    return data;
+  },
+
+  async replaceWorkoutItem(
+    workoutItemId: number,
+    payload: ReplaceWorkoutItemRequest,
+    token: string,
+  ): Promise<ReplacementResponse> {
+    const { data } = await request<ReplacementResponse>(
+      `/api/workouts/items/${workoutItemId}/replace`,
+      {
+        method: "POST",
+        token,
+        json: payload,
+      },
+    );
     return data;
   },
 
@@ -292,6 +335,13 @@ export const api = {
     return { items: data, contentRange: response.headers.get("Content-Range") };
   },
 
+  async getDifficultyWord(wordId: number, token: string): Promise<DifficultyWord> {
+    const { data } = await request<DifficultyWord>(`/api/admin/difficulty-words/${wordId}`, {
+      token,
+    });
+    return data;
+  },
+
   async createDifficultyWord(payload: DifficultyWordInput, token: string): Promise<DifficultyWord> {
     const { data } = await request<DifficultyWord>("/api/admin/difficulty-words", {
       method: "POST",
@@ -329,6 +379,11 @@ export const api = {
     return { items: data, contentRange: response.headers.get("Content-Range") };
   },
 
+  async getInjury(injuryId: number, token: string): Promise<Injury> {
+    const { data } = await request<Injury>(`/api/admin/injuries/${injuryId}`, { token });
+    return data;
+  },
+
   async createInjury(payload: InjuryInput, token: string): Promise<Injury> {
     const { data } = await request<Injury>("/api/admin/injuries", {
       method: "POST",
@@ -355,6 +410,50 @@ export const api = {
     return data;
   },
 
+  // Admin: equipment
+  async listEquipment(params: PageParams, token: string) {
+    const query = buildQuery({ skip: params.skip, limit: params.limit });
+    const { data, response } = await request<Equipment[]>(`/api/admin/equipment${query}`, {
+      token,
+    });
+    return { items: data, contentRange: response.headers.get("Content-Range") };
+  },
+
+  async getEquipment(equipmentId: number, token: string): Promise<Equipment> {
+    const { data } = await request<Equipment>(`/api/admin/equipment/${equipmentId}`, { token });
+    return data;
+  },
+
+  async createEquipment(payload: EquipmentInput, token: string): Promise<Equipment> {
+    const { data } = await request<Equipment>("/api/admin/equipment", {
+      method: "POST",
+      token,
+      json: payload,
+    });
+    return data;
+  },
+
+  async updateEquipment(
+    equipmentId: number,
+    payload: EquipmentInput,
+    token: string,
+  ): Promise<Equipment> {
+    const { data } = await request<Equipment>(`/api/admin/equipment/${equipmentId}`, {
+      method: "PUT",
+      token,
+      json: payload,
+    });
+    return data;
+  },
+
+  async deleteEquipment(equipmentId: number, token: string): Promise<DeletedResponse> {
+    const { data } = await request<DeletedResponse>(`/api/admin/equipment/${equipmentId}`, {
+      method: "DELETE",
+      token,
+    });
+    return data;
+  },
+
   // Admin: settings
   async listSettings(params: PageParams, token: string) {
     const query = buildQuery({ skip: params.skip, limit: params.limit });
@@ -362,6 +461,11 @@ export const api = {
       token,
     });
     return { items: data, contentRange: response.headers.get("Content-Range") };
+  },
+
+  async getSettings(settingId: number, token: string): Promise<SystemSettings> {
+    const { data } = await request<SystemSettings>(`/api/admin/settings/${settingId}`, { token });
+    return data;
   },
 
   async createSettings(payload: SystemSettingsInput, token: string): Promise<SystemSettings> {
