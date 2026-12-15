@@ -9,9 +9,15 @@ import {
 } from "./storage";
 
 describe("authErrorMessage", () => {
-  it("возвращает понятное сообщение для неверного входа", () => {
-    expect(authErrorMessage(new ApiError(401, "bad"), "login")).toBe(
-      "Неверный e-mail или пароль",
+  it("показывает detail сервера для неверного входа, иначе fallback", () => {
+    expect(
+      authErrorMessage(new ApiError(401, "Неверный email или пароль"), "login"),
+    ).toBe("Неверный email или пароль");
+    expect(authErrorMessage(new ApiError(401, "custom detail"), "login")).toBe(
+      "custom detail",
+    );
+    expect(authErrorMessage(new ApiError(401, undefined), "login")).toBe(
+      "Неверный email или пароль",
     );
   });
 
@@ -23,13 +29,22 @@ describe("authErrorMessage", () => {
       ),
     ).toBe("Пользователь с таким email уже существует");
     expect(authErrorMessage(new ApiError(400, undefined), "register")).toBe(
-      "Пользователь с таким e-mail уже существует",
+      "Пользователь с таким email уже существует",
+    );
+    expect(authErrorMessage(new ApiError(400, "   "), "register")).toBe(
+      "Пользователь с таким email уже существует",
     );
   });
 
   it("обрабатывает лимит запросов, недоступность сервера и прочие ошибки", () => {
-    expect(authErrorMessage(new ApiError(429, "limit"), "login")).toBe(
-      "Слишком много попыток. Повторите позже.",
+    expect(
+      authErrorMessage(
+        new ApiError(429, "Слишком много запросов. Повторите позже."),
+        "login",
+      ),
+    ).toBe("Слишком много запросов. Повторите позже.");
+    expect(authErrorMessage(new ApiError(429, undefined), "login")).toBe(
+      "Слишком много запросов. Повторите позже.",
     );
     expect(authErrorMessage(new ApiError(0, undefined), "login")).toBe(
       "Не удалось подключиться к серверу. Проверьте соединение и попробуйте ещё раз.",
