@@ -41,6 +41,7 @@ export const EQUIPMENT_LABELS: Record<string, string> = {
   Kettlebells: "Гири",
   Machine: "Тренажёр",
   "Medicine Ball": "Медбол",
+  None: "Без инвентаря",
   Other: "Другое",
 };
 

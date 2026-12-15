@@ -173,6 +173,8 @@ export function CatalogView() {
   const hasPrev = skip > 0 && !loading;
   const hasNext =
     !loading && (total !== null ? skip + PAGE_SIZE < total : items.length === PAGE_SIZE);
+  const levelOptions = meta?.levels?.length ? meta.levels : LEVELS;
+  const typeOptions = meta?.types?.length ? meta.types : TYPES;
 
   return (
     <div className="container catalog">
@@ -283,9 +285,9 @@ export function CatalogView() {
               data-testid="catalog-filter-level"
             >
               <option value="">Любой уровень</option>
-              {LEVELS.map((level) => (
+              {levelOptions.map((level) => (
                 <option key={level} value={level}>
-                  {LEVEL_LABELS[level]}
+                  {LEVEL_LABELS[level] ?? level}
                 </option>
               ))}
             </select>
@@ -303,9 +305,9 @@ export function CatalogView() {
               data-testid="catalog-filter-type"
             >
               <option value="">Все типы</option>
-              {TYPES.map((type) => (
+              {typeOptions.map((type) => (
                 <option key={type} value={type}>
-                  {EXERCISE_TYPE_LABELS[type]}
+                  {labelFor(EXERCISE_TYPE_LABELS, type)}
                 </option>
               ))}
             </select>

@@ -278,7 +278,15 @@ describe("HTTP-клиент API", () => {
       .mockResolvedValueOnce(mockResponse({ id: 101, title: "Мост" }))
       .mockResolvedValueOnce(mockResponse({ detail: "Если аккаунт существует, письмо отправлено" }, { status: 202 }))
       .mockResolvedValueOnce(mockResponse({ detail: "Пароль обновлён" }))
-      .mockResolvedValueOnce(mockResponse({ muscles: ["Back"], equipment: ["Dumbbell"], injuries: [] }));
+      .mockResolvedValueOnce(
+        mockResponse({
+          muscles: ["Back"],
+          equipment: ["Dumbbell", "EZ Curl Bar", "None"],
+          injuries: ["Spine (Позвоночник)"],
+          levels: ["Beginner", "Intermediate", "Expert"],
+          types: ["Strength", "Stretching"],
+        }),
+      );
 
     await expect(api.getExercise(101)).resolves.toMatchObject({ id: 101, title: "Мост" });
     await expect(api.requestPasswordReset("anna@example.com")).resolves.toEqual({
@@ -289,8 +297,10 @@ describe("HTTP-клиент API", () => {
     });
     await expect(api.getFormData()).resolves.toEqual({
       muscles: ["Back"],
-      equipment: ["Dumbbell"],
-      injuries: [],
+      equipment: ["Dumbbell", "EZ Curl Bar", "None"],
+      injuries: ["Spine (Позвоночник)"],
+      levels: ["Beginner", "Intermediate", "Expert"],
+      types: ["Strength", "Stretching"],
     });
 
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/exercises/101");
@@ -302,8 +312,30 @@ describe("HTTP-клиент API", () => {
 
   it("методы тренировок передают токен, тело и query-параметры", async () => {
     fetchMock
-      .mockResolvedValueOnce(mockResponse({ error: false, message: null, plan: [], cooldown: [] }))
-      .mockResolvedValueOnce(mockResponse({ success: true }))
+      .mockResolvedValueOnce(
+        mockResponse({
+          workout_id: 12,
+          error: false,
+          message: null,
+          plan: [],
+          cooldown: [],
+          safety: {
+            applied_injuries: [],
+            blocked_flags: [],
+            excluded_count: 0,
+            safety_guarantee: "0% противопоказанных упражнений в плане",
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        mockResponse({
+          success: true,
+          workout_item_id: 501,
+          rating: 8,
+          is_skipped: false,
+          message: "Оценка сохранена",
+        }),
+      )
       .mockResolvedValueOnce(
         mockResponse([{ id: 12, date: "2026-11-02T18:30:00", exercises_count: 1, exercises: [] }], {
           headers: { "Content-Range": "workouts 0-0/1" },
@@ -313,10 +345,18 @@ describe("HTTP-клиент API", () => {
         mockResponse({ period_days: 30, total_workouts: 1, total_minutes: 45, avg_rating: 8 }),
       )
       .mockResolvedValueOnce(
-        mockResponse({ id: 12, date: "2026-11-02T18:30:00", plan_data: {}, items: [] }),
+        mockResponse({ id: 12, date: "2026-11-02T18:30:00", plan_data: {}, safety: {}, items: [] }),
+      )
+      .mockResolvedValueOnce(
+        mockResponse({
+          workout_item_id: 501,
+          previous_exercise: { id: 101 },
+          exercise: { id: 111 },
+          message: "Упражнение заменено на безопасный аналог",
+        }),
       );
 
-    await api.generateWorkout(
+    const generated = await api.generateWorkout(
       {
         target_muscles: ["Quadriceps", "Glutes"],
         duration: 45,
@@ -326,10 +366,17 @@ describe("HTTP-клиент API", () => {
       },
       "jwt-token",
     );
-    await api.submitFeedback({ workout_item_id: 101, rating: 8, difficulty: "normal" }, "jwt-token");
+    expect(generated.workout_id).toBe(12);
+    const feedback = await api.submitFeedback(
+      { workout_item_id: 501, rating: 8, difficulty: "normal", comment: "Комфортно" },
+      "jwt-token",
+    );
+    expect(feedback.is_skipped).toBe(false);
     const history = await api.getWorkoutHistory({ skip: 0, limit: 10 }, "jwt-token");
     await api.getWorkoutStats(30, "jwt-token");
     await api.getWorkout(12, "jwt-token");
+    const replacement = await api.replaceWorkoutItem(501, { equipment: ["Body Only"] }, "jwt-token");
+    expect(replacement.exercise.id).toBe(111);
 
     expect(history.items).toHaveLength(1);
     expect(history.contentRange).toBe("workouts 0-0/1");
@@ -345,9 +392,10 @@ describe("HTTP-клиент API", () => {
     const feedbackCall = fetchMock.mock.calls[1];
     expect(feedbackCall[0]).toBe("http://localhost:8000/api/workouts/feedback");
     expect(JSON.parse(feedbackCall[1].body as string)).toEqual({
-      workout_item_id: 101,
+      workout_item_id: 501,
       rating: 8,
       difficulty: "normal",
+      comment: "Комфортно",
     });
 
     expect(fetchMock.mock.calls[2][0]).toBe(
@@ -357,6 +405,65 @@ describe("HTTP-клиент API", () => {
       "http://localhost:8000/api/workouts/stats?period_days=30",
     );
     expect(fetchMock.mock.calls[4][0]).toBe("http://localhost:8000/api/workouts/12");
+    expect(fetchMock.mock.calls[5][0]).toBe(
+      "http://localhost:8000/api/workouts/items/501/replace",
+    );
+    expect(fetchMock.mock.calls[5][1].method).toBe("POST");
+    expect(JSON.parse(fetchMock.mock.calls[5][1].body as string)).toEqual({
+      equipment: ["Body Only"],
+    });
+  });
+
+  it("методы профиля, здоровья и оборудования соответствуют замороженному контракту", async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockResponse({ status: "ok", version: "1.0.0" }))
+      .mockResolvedValueOnce(mockResponse({ status: "ok", database: "ok" }))
+      .mockResolvedValueOnce(
+        mockResponse({
+          id: 1,
+          name: "Анна",
+          email: "anna@example.com",
+          role: "user",
+          level: "Beginner",
+          equipment: ["Body Only"],
+          injuries: ["Spine (Позвоночник)"],
+        }),
+      )
+      .mockResolvedValueOnce(mockResponse({ id: 13, name: "TRX", word: "TRX" }))
+      .mockResolvedValueOnce(
+        mockResponse([{ id: 13, name: "TRX", word: "TRX" }], {
+          headers: { "Content-Range": "equipment 0-0/1" },
+        }),
+      )
+      .mockResolvedValueOnce(mockResponse({ id: 13, name: "TRX", word: "TRX" }))
+      .mockResolvedValueOnce(mockResponse({ id: 13, name: "TRX", word: "TRX" }))
+      .mockResolvedValueOnce(mockResponse({ id: 13, message: "Deleted successfully" }));
+
+    await expect(api.health()).resolves.toEqual({ status: "ok", version: "1.0.0" });
+    await expect(api.healthDb()).resolves.toEqual({ status: "ok", database: "ok" });
+    const profile = await api.updateProfile(
+      { level: "Beginner", equipment: ["Body Only"], injuries: ["Spine (Позвоночник)"] },
+      "jwt-token",
+    );
+    expect(profile.level).toBe("Beginner");
+
+    await expect(api.getEquipment(13, "admin-token")).resolves.toMatchObject({ name: "TRX" });
+    await expect(
+      api.listEquipment({ skip: 0, limit: 10 }, "admin-token"),
+    ).resolves.toMatchObject({
+      items: [{ id: 13, name: "TRX" }],
+      contentRange: "equipment 0-0/1",
+    });
+    await api.createEquipment({ name: "TRX", word: "TRX" }, "admin-token");
+    await api.updateEquipment(13, { name: "TRX", word: "TRX" }, "admin-token");
+    await api.deleteEquipment(13, "admin-token");
+
+    const updateProfileCall = fetchMock.mock.calls[2];
+    expect(updateProfileCall[0]).toBe("http://localhost:8000/api/users/me/profile");
+    expect(updateProfileCall[1].method).toBe("PUT");
+    expect((updateProfileCall[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer jwt-token",
+    );
   });
 
   it("админские методы покрывают CRUD и query-параметры", async () => {
@@ -382,11 +489,13 @@ describe("HTTP-клиент API", () => {
 
     const list = await api.listDifficultyWords({ skip: 0, limit: 50 }, "admin-token");
     expect(list.items).toEqual([]);
+    await api.getDifficultyWord(1, "admin-token");
     await api.createDifficultyWord({ word: "tempo", difficulty_mod: 0.7 }, "admin-token");
     await api.updateDifficultyWord(1, { word: "tempo", difficulty_mod: 0.9 }, "admin-token");
     await api.deleteDifficultyWord(1, "admin-token");
 
     await api.listInjuries({ skip: 0, limit: 50 }, "admin-token");
+    await api.getInjury(1, "admin-token");
     await api.createInjury({ name: "Кифоз", word: "Spine_Load" }, "admin-token");
     await api.updateInjury(1, { name: "Кифоз", word: "Spine_Load" }, "admin-token");
     await api.deleteInjury(1, "admin-token");
@@ -399,6 +508,7 @@ describe("HTTP-клиент API", () => {
       is_active: true,
     };
     await api.listSettings({}, "admin-token");
+    await api.getSettings(1, "admin-token");
     await api.createSettings(settingsInput, "admin-token");
     await api.updateSettings(1, settingsInput, "admin-token");
     await api.deleteSettings(1, "admin-token");
