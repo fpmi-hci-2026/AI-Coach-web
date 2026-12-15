@@ -78,8 +78,9 @@ docker build -t ai-coach-web:local .
 
 1. `quality` — `npm ci`, `typecheck`, `lint`, `test:coverage`, публикация артефакта `coverage`;
 2. `build` — `npm ci`, `npm run build` (только после успешного `quality`);
-3. `sonar` — скачивает покрытие и запускает `SonarSource/sonarqube-scan-action@v5`
-   с `sonar.qualitygate.wait=true` (нужны секреты `SONAR_TOKEN`, `SONAR_HOST_URL`).
+3. `sonar` — скачивает покрытие и при наличии секретов `SONAR_TOKEN` и `SONAR_HOST_URL`
+   запускает `SonarSource/sonarqube-scan-action@v5` с `sonar.qualitygate.wait=true`;
+   без секретов выводит явное предупреждение и пропускает сканирование (quality gate не подтверждён).
 
 ## Документация
 

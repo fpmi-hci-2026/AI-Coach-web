@@ -64,10 +64,13 @@ docker run --rm -p 3000:3000 ai-coach-web:local
 ### SonarQube
 
 Для job `sonar` нужны секреты репозитория `SONAR_TOKEN` и `SONAR_HOST_URL`.
-Если секреты не заданы, job завершится ошибкой — это намеренно, чтобы не
-создавать ложное ощущение пройденного quality gate. Фактический прогон SonarQube
-в облаке нужно подтвердить ссылкой на Actions после добавления секретов
-(см. `AI-Coach.wiki/lr7/questions.md`).
+Шаг проверки секретов выставляет `enabled=true`, только если оба значения заданы;
+тогда выполняется `SonarSource/sonarqube-scan-action@v5` с
+`sonar.qualitygate.wait=true`. Если секреты не заданы, job выводит явное
+предупреждение `::warning::` и сканирование пропускается — quality gate при этом
+**не считается подтверждённым**. Фактический прогон SonarQube в облаке нужно
+подтвердить ссылкой на Actions после добавления секретов (см.
+`AI-Coach.wiki/lr7/questions.md`).
 
 ## Деплой на Vercel
 
