@@ -12,7 +12,7 @@ export function PlaceholderScreen({ title, description, planned }: PlaceholderSc
   return (
     <div className="container">
       <header className="page-header">
-        <p className="eyebrow">Следующие спринты</p>
+        <p className="eyebrow">В разработке</p>
         <h1 className="page-title">{title}</h1>
         <p className="page-subtitle">{description}</p>
       </header>
@@ -21,8 +21,7 @@ export function PlaceholderScreen({ title, description, planned }: PlaceholderSc
         <AlertTriangle size={28} aria-hidden="true" />
         <h2>Раздел ещё в разработке</h2>
         <p>
-          Экран появится в следующих спринтах. Ниже — запланированный объём работ по плану
-          проекта:
+          Экран появится позже. Ниже — запланированный объём работ по проекту:
         </p>
         <ul className="planned-list">
           {planned.map((item) => (
