@@ -30,7 +30,7 @@
 | `src/lib/validation.ts` | валидация форм входа и регистрации |
 | `docs/design-system.md` | дизайн-токены, контраст, доступность |
 | `docs/infra.md` | Docker, CI/CD, SonarQube, деплой |
-| `.github/workflows/ci.yml` | CI: типы, линтер, тесты с покрытием → сборка → SonarQube quality gate |
+| `.github/workflows/ci.yml` | CI: типы, линтер, тесты с покрытием → SonarQube quality gate → сборка |
 | `Dockerfile` | standalone-образ Next.js |
 
 ## Локальный запуск
@@ -77,10 +77,10 @@ docker build -t ai-coach-web:local .
 и на pull request в `master`/`main`/`develop`:
 
 1. `quality` — `npm ci`, `typecheck`, `lint`, `test:coverage`, публикация артефакта `coverage`;
-2. `build` — `npm ci`, `npm run build` (только после успешного `quality`);
-3. `sonar` — скачивает покрытие и при наличии секретов `SONAR_TOKEN` и `SONAR_HOST_URL`
+2. `sonar` — `needs: quality`; скачивает покрытие и при наличии секретов `SONAR_TOKEN` и `SONAR_HOST_URL`
    запускает `SonarSource/sonarqube-scan-action@v5` с `sonar.qualitygate.wait=true`;
-   без секретов выводит явное предупреждение и пропускает сканирование (quality gate не подтверждён).
+   без секретов выводит явное предупреждение и пропускает сканирование (quality gate не подтверждён);
+3. `build` — `needs: [quality, sonar]`; `npm ci`, `npm run build` (только после успешного `quality` и `sonar`).
 
 ## Документация
 

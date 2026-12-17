@@ -12,7 +12,7 @@
 | `src/lib/` | API-клиент, валидация, хранение токена |
 | `vitest.config.ts` | конфигурация модульных тестов и покрытия |
 | `Dockerfile` | standalone-образ |
-| `.github/workflows/ci.yml` | CI: типы/линтер/тесты → сборка → SonarQube |
+| `.github/workflows/ci.yml` | CI: типы/линтер/тесты → SonarQube → сборка |
 | `sonar-project.properties` | настройки SonarQube для project key `ai-coach-web` |
 
 ## Локальный запуск
@@ -53,12 +53,13 @@ docker run --rm -p 3000:3000 ai-coach-web:local
 | `quality` | — | линтер | `npm run lint` |
 | `quality` | — | тесты с покрытием | `npm run test:coverage` |
 | `quality` | — | артефакт `coverage/` | `actions/upload-artifact@v4` |
-| `build` | `quality` | установка и сборка | `npm ci`, `npm run build` |
-| `sonar` | `quality`, `build` | скачивание `coverage/` | `actions/download-artifact@v4` |
-| `sonar` | `quality`, `build` | сканирование и quality gate | `SonarSource/sonarqube-scan-action@v5`, `sonar.qualitygate.wait=true` |
+| `sonar` | `quality` | скачивание `coverage/` | `actions/download-artifact@v4` |
+| `sonar` | `quality` | сканирование и quality gate | `SonarSource/sonarqube-scan-action@v5`, `sonar.qualitygate.wait=true` |
+| `build` | `quality`, `sonar` | установка и сборка | `npm ci`, `npm run build` |
 
-Порядок гарантирует, что сборка и SonarQube не запускаются при падении тестов,
-линтера или проверки типов. `sonar.javascript.lcov.reportPaths=coverage/lcov.info`
+Порядок гарантирует, что SonarQube и сборка не запускаются при падении тестов,
+линтера или проверки типов, а сборка не запускается при падении SonarQube
+quality gate. `sonar.javascript.lcov.reportPaths=coverage/lcov.info`
 совпадает с путём отчёта Vitest.
 
 ### SonarQube
@@ -68,9 +69,8 @@ docker run --rm -p 3000:3000 ai-coach-web:local
 тогда выполняется `SonarSource/sonarqube-scan-action@v5` с
 `sonar.qualitygate.wait=true`. Если секреты не заданы, job выводит явное
 предупреждение `::warning::` и сканирование пропускается — quality gate при этом
-**не считается подтверждённым**. Фактический прогон SonarQube в облаке нужно
-подтвердить ссылкой на Actions после добавления секретов (см.
-`AI-Coach.wiki/lr7/questions.md`).
+**не считается подтверждённым**. Фактический прогон SonarQube в облаке
+подтверждается ссылкой на Actions после добавления секретов.
 
 ## Деплой на Vercel
 
