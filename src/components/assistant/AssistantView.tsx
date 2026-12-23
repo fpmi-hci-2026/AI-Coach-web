@@ -166,7 +166,7 @@ export function AssistantView() {
             к нему можно любого MCP-совместимого клиента или MCP Inspector.
           </p>
         </div>
-        <div className="assistant-hero__badges" aria-label="Ключевые свойства ИИ-помощника">
+        <div className="assistant-hero__badges" role="group" aria-label="Ключевые свойства ИИ-помощника">
           <span className="badge badge--primary">
             <Bot size={14} aria-hidden="true" />4 инструмента
           </span>
