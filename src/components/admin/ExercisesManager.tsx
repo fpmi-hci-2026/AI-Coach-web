@@ -198,7 +198,7 @@ export function ExercisesManager({ token, onUnauthorized }: ExercisesManagerProp
                         type="button"
                         className="btn btn-secondary btn-sm"
                         onClick={() => void openExercise(exercise.id)}
-                        aria-label={`Открыть карточку упражнения: ${exercise.title}`}
+                        aria-label={`Карточка упражнения: ${exercise.title}`}
                         data-testid={`admin-exercise-open-${exercise.id}`}
                       >
                         <ListChecks size={16} aria-hidden="true" />

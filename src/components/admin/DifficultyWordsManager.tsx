@@ -238,7 +238,7 @@ export function DifficultyWordsManager({
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => startEdit(item)}
-                      aria-label={`Редактировать слово: ${item.word}`}
+                      aria-label={`Изменить слово: ${item.word}`}
                       data-testid={`admin-word-edit-${item.id}`}
                     >
                       <Pencil size={16} aria-hidden="true" />

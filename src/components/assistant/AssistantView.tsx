@@ -50,7 +50,7 @@ function CodeBlock({ id, code, label }: CodeBlockProps) {
           type="button"
           className="btn btn-secondary btn-sm"
           onClick={() => void handleCopy()}
-          aria-label={copied ? "Скопировано" : "Скопировать команды"}
+          aria-label={copied ? "Скопировано" : "Копировать команды"}
           data-testid={`assistant-copy-${id}`}
         >
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

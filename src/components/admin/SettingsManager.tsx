@@ -318,7 +318,7 @@ export function SettingsManager({ token, onUnauthorized, onChanged }: SettingsMa
                         className="btn btn-secondary btn-sm"
                         onClick={() => startEdit(item)}
                         disabled={isBusy || saving}
-                        aria-label={`Редактировать профиль: ${item.name}`}
+                        aria-label={`Изменить профиль: ${item.name}`}
                         data-testid={`admin-settings-edit-${item.id}`}
                       >
                         <Pencil size={16} aria-hidden="true" />

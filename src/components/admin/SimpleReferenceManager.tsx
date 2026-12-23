@@ -265,7 +265,7 @@ export function SimpleReferenceManager({
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => startEdit(item)}
-                      aria-label={`Редактировать: ${item.name}`}
+                      aria-label={`Изменить: ${item.name}`}
                       data-testid={`${testIdPrefix}-edit-${item.id}`}
                     >
                       <Pencil size={16} aria-hidden="true" />
