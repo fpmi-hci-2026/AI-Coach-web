@@ -177,6 +177,10 @@ export interface WorkoutStats {
   total_minutes: number;
   avg_rating: number | null;
   by_muscle?: Record<string, number>;
+  by_level?: Record<string, number>;
+  skipped_count?: number;
+  replaced_count?: number;
+  feedback_count?: number;
 }
 
 export interface DifficultyWordInput {

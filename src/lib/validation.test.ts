@@ -4,6 +4,8 @@ import {
   NAME_MAX_LENGTH,
   isValidEmail,
   validateLogin,
+  validatePasswordResetConfirm,
+  validatePasswordResetRequest,
   validateRegister,
   hasErrors,
 } from "./validation";
@@ -94,5 +96,54 @@ describe("validateRegister", () => {
       password: "Password123!",
     });
     expect(errors.email).toBe("Введите корректный e-mail");
+  });
+});
+
+describe("валидация восстановления пароля", () => {
+  it("validatePasswordResetRequest проверяет e-mail", () => {
+    expect(validatePasswordResetRequest({ email: "" })).toEqual({
+      email: "Введите e-mail",
+    });
+    expect(validatePasswordResetRequest({ email: "bad" })).toEqual({
+      email: "Введите корректный e-mail",
+    });
+    expect(validatePasswordResetRequest({ email: " anna@example.com " })).toEqual({});
+  });
+
+  it("validatePasswordResetConfirm проверяет токен, пароль и совпадение", () => {
+    const empty = validatePasswordResetConfirm({
+      token: "",
+      new_password: "",
+      confirm_password: "",
+    });
+    expect(empty.token).toContain("токен");
+    expect(empty.new_password).toBe("Введите новый пароль");
+    expect(empty.confirm_password).toBe("Повторите новый пароль");
+
+    const shortToken = validatePasswordResetConfirm({
+      token: "short",
+      new_password: "1234567",
+      confirm_password: "7654321",
+    });
+    expect(shortToken.token).toContain("16");
+    expect(shortToken.new_password).toContain("8");
+    expect(shortToken.confirm_password).toBe("Пароли не совпадают");
+
+    const tooLong = validatePasswordResetConfirm({
+      token: " 6f1c2f9e-4b7a-4c2e-9d1a-1234567890ab ",
+      new_password: "p".repeat(129),
+      confirm_password: "p".repeat(129),
+    });
+    expect(tooLong.token).toBeUndefined();
+    expect(tooLong.new_password).toContain("128");
+    expect(tooLong.confirm_password).toBeUndefined();
+
+    expect(
+      validatePasswordResetConfirm({
+        token: "6f1c2f9e-4b7a-4c2e-9d1a-1234567890ab",
+        new_password: "NewPassword123!",
+        confirm_password: "NewPassword123!",
+      }),
+    ).toEqual({});
   });
 });

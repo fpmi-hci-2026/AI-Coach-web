@@ -34,3 +34,21 @@ export function authErrorMessage(error: unknown, mode: AuthMode): string {
   }
   return "Не удалось выполнить запрос. Попробуйте ещё раз.";
 }
+
+export function resetErrorMessage(error: unknown, mode: "request" | "confirm"): string {
+  if (error instanceof ApiError) {
+    if (error.status === 0) {
+      return "Не удалось подключиться к серверу. Проверьте соединение и попробуйте ещё раз.";
+    }
+    if (error.status === 429) {
+      return hasServerDetail(error.detail)
+        ? error.message
+        : "Слишком много попыток. Попробуйте позже.";
+    }
+    if (mode === "confirm" && error.status === 400 && !hasServerDetail(error.detail)) {
+      return "Недействительный или просроченный токен";
+    }
+    return error.message;
+  }
+  return "Не удалось выполнить запрос. Попробуйте ещё раз.";
+}

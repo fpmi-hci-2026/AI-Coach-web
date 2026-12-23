@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
-import { authErrorMessage } from "./errors";
+import { authErrorMessage, resetErrorMessage } from "./errors";
 import {
   ACCESS_TOKEN_KEY,
   clearStoredToken,
@@ -53,6 +53,30 @@ describe("authErrorMessage", () => {
       "Внутренняя ошибка",
     );
     expect(authErrorMessage(new Error("unknown"), "register")).toBe(
+      "Не удалось выполнить запрос. Попробуйте ещё раз.",
+    );
+  });
+
+  it("resetErrorMessage обрабатывает сеть, лимит и неверный токен", () => {
+    expect(resetErrorMessage(new ApiError(0, undefined), "request")).toContain(
+      "Не удалось подключиться",
+    );
+    expect(
+      resetErrorMessage(new ApiError(429, "Слишком много запросов. Повторите позже."), "request"),
+    ).toBe("Слишком много запросов. Повторите позже.");
+    expect(resetErrorMessage(new ApiError(429, undefined), "request")).toBe(
+      "Слишком много попыток. Попробуйте позже.",
+    );
+    expect(resetErrorMessage(new ApiError(400, undefined), "confirm")).toBe(
+      "Недействительный или просроченный токен",
+    );
+    expect(
+      resetErrorMessage(new ApiError(400, "Недействительный или просроченный токен"), "confirm"),
+    ).toBe("Недействительный или просроченный токен");
+    expect(resetErrorMessage(new ApiError(422, "Ошибка валидации"), "confirm")).toBe(
+      "Ошибка валидации",
+    );
+    expect(resetErrorMessage(new Error("boom"), "request")).toBe(
       "Не удалось выполнить запрос. Попробуйте ещё раз.",
     );
   });
