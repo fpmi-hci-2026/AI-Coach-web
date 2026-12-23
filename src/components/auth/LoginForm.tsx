@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Activity, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { BrandMark } from "@/components/Logo";
 import { authErrorMessage } from "@/lib/auth/errors";
 import {
   hasErrors,
@@ -54,7 +55,7 @@ export function LoginForm() {
       <div className="auth-card">
         <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
-            <Activity size={20} strokeWidth={2.25} />
+            <BrandMark size={34} />
           </span>
           <span className="brand__text">AI Coach</span>
         </Link>
@@ -119,6 +120,12 @@ export function LoginForm() {
               </p>
             ) : null}
           </div>
+
+          <p className="auth-card__helper">
+            <Link href="/forgot-password" className="text-link" data-testid="login-forgot-link">
+              Забыли пароль?
+            </Link>
+          </p>
 
           <button
             type="submit"

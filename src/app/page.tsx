@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Activity, Dumbbell, LogIn, Search, ShieldCheck, UserPlus } from "lucide-react";
+import { Dumbbell, LogIn, Search, ShieldCheck, UserPlus } from "lucide-react";
+import { BrandMark } from "@/components/Logo";
 
 export const metadata: Metadata = {
   title: "AI Coach — персональные и безопасные тренировки",
@@ -31,7 +32,7 @@ export default function HomePage() {
         <div className="landing-header__inner">
           <Link href="/" className="brand" aria-label="AI Coach — на главную">
             <span className="brand__icon" aria-hidden="true">
-              <Activity size={20} strokeWidth={2.25} />
+              <BrandMark size={34} />
             </span>
             <span className="brand__text">AI Coach</span>
           </Link>

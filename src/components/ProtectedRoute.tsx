@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { ShieldAlert } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import type { UserRole } from "@/lib/api/types";
 
@@ -41,10 +43,17 @@ export function ProtectedRoute({ children, role }: ProtectedRouteProps) {
 
   if (role && user.role !== role) {
     return (
-      <div className="page-state" role="alert" data-testid="auth-forbidden">
-        <h1>Доступ запрещён</h1>
-        <p>Этот раздел доступен только пользователям с ролью «{role}».</p>
-      </div>
+      <main className="page-state" role="alert" data-testid="auth-forbidden">
+        <ShieldAlert size={40} aria-hidden="true" />
+        <h1>Доступ запрещён (403)</h1>
+        <p>
+          Этот раздел доступен только пользователям с ролью «{role}». Ваша текущая роль — «
+          {user.role}».
+        </p>
+        <Link href="/catalog" className="btn btn-primary" data-testid="forbidden-home-link">
+          Вернуться в каталог
+        </Link>
+      </main>
     );
   }
 

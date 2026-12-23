@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Activity, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { BrandMark } from "@/components/Logo";
 import { authErrorMessage } from "@/lib/auth/errors";
 import {
   PASSWORD_MIN_LENGTH,
@@ -56,7 +57,7 @@ export function RegisterForm() {
       <div className="auth-card">
         <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
-            <Activity size={20} strokeWidth={2.25} />
+            <BrandMark size={34} />
           </span>
           <span className="brand__text">AI Coach</span>
         </Link>

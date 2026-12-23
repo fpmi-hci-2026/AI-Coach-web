@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import {
-  Activity,
+  Bot,
   CalendarClock,
   Dumbbell,
   LogOut,
@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { BrandMark } from "@/components/Logo";
 
 interface NavItem {
   href: string;
@@ -26,6 +27,7 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/generator", label: "Генератор", testId: "generator", icon: Dumbbell },
   { href: "/history", label: "История", testId: "history", icon: CalendarClock },
   { href: "/profile", label: "Профиль", testId: "profile", icon: UserRound },
+  { href: "/assistant", label: "ИИ-помощник", testId: "assistant", icon: Bot },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -33,7 +35,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   const handleLogout = () => {
     logout();
@@ -50,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="app-header__inner">
           <Link href="/catalog" className="brand" aria-label="AI Coach — на главную каталога">
             <span className="brand__icon" aria-hidden="true">
-              <Activity size={20} strokeWidth={2.25} />
+              <BrandMark size={34} />
             </span>
             <span className="brand__text">AI Coach</span>
           </Link>
@@ -85,6 +88,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="app-header__user">
+            {user?.role === "admin" ? (
+              <Link
+                href="/admin"
+                className={`icon-link admin-header-link${isActive("/admin") ? " icon-link--active" : ""}`}
+                aria-label="Администрирование"
+                aria-current={isActive("/admin") ? "page" : undefined}
+                data-testid="header-admin-link"
+              >
+                <Settings size={20} aria-hidden="true" />
+              </Link>
+            ) : null}
             <span className="user-chip" data-testid="current-user">
               <UserRound size={16} aria-hidden="true" />
               <span className="user-chip__name">{user?.name ?? "Пользователь"}</span>
@@ -107,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <nav className="mobile-nav" aria-label="Мобильная навигация">
-        {PRIMARY_NAV.slice(0, 4).map((item) => {
+        {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
           return (
             <Link
