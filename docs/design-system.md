@@ -53,7 +53,32 @@
 - Skip-link «Перейти к основному содержимому».
 - Иконки — `lucide-react`; декоративные иконки помечены `aria-hidden="true"`.
 
-## 4. Проверка
+## 4. Расширение ЛР8: экраны, адаптивность, доступность
+
+- Все новые экраны (генератор, выполнение тренировки, история, профиль, админка,
+  восстановление доступа, ИИ-помощник) используют те же CSS-переменные из `globals.css`
+  (`--color-*`, `--text-*`, `--space-*`, `--radius-*`, `--tap-target`, `--transition-fast`).
+- Общие компоненты: `.card`, `.chip` (семантика: мышцы — primary, инвентарь — success,
+  ограничения — danger), `.choice-grid` (нативные radio/checkbox с областью ≥ 44 px),
+  `.badge--success/danger/warning`, `.safety-panel`, `.modal-backdrop/.modal`,
+  `.timer-display` (`tabular-nums`), `.stat-grid/.stat-card`, `.admin-tabs/.admin-row`,
+  `.code-block` (`white-space: pre-wrap` — без горизонтального скролла).
+- Брейкпоинт навигации изменён на `1024px`: до него — фиксированная нижняя навигация из 5
+  пунктов и `sticky`-шапка, с него — горизонтальная навигация в шапке. Сетки новых экранов:
+  `repeat(auto-fit, minmax(min(100%, …), 1fr))` и двухколоночные раскладки на `≥ 640/900/1024px`.
+- Тач-цели новых интерактивных элементов (`btn`, `chip`, `slot-chip`, `admin-tab`,
+  `icon-button`, `icon-link`, `mobile-nav__link`) — не менее `44×44 px`; модальные окна
+  закрываются по Esc и возвращают фокус; ошибки форм связаны через `aria-describedby` и
+  `role="alert"`; загрузки — `role="status"`/`aria-busy`.
+- Логотип и иконки: `public/logo.svg` (векторный знак), `favicon.ico` (16/32 px PNG внутри ICO),
+  `apple-touch-icon.png` (180×180), `icon-192.png`, `icon-512.png`; подключены в
+  `metadata.icons` в `src/app/layout.tsx`. В интерфейсе используется React-компонент
+  `BrandMark` с тем же знаком.
+- Проверено в headless Chrome: на ширинах 320, 375, 414, 768, 1024, 1280, 1440, 1920 px
+  `document.documentElement.scrollWidth <= window.innerWidth` для ключевых страниц; на 320 px
+  нижняя навигация `position: fixed` (5 ссылок 64×64 px), шапка `sticky`.
+
+## 5. Проверка
 
 ```powershell
 npm run typecheck
@@ -62,4 +87,5 @@ npm run test:coverage
 npm run build
 ```
 
-Результаты фиксируются в отчёте ЛР8.
+Фактический результат после ЛР8: 85 тестов, покрытие `src/lib/**` — 98,93 % (statements/lines),
+typecheck, lint и production-сборка проходят. Результаты фиксируются в отчёте ЛР8.
