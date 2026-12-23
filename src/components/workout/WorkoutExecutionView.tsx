@@ -43,9 +43,11 @@ import {
   extractWorkoutSummary,
   formatTimer,
   isItemCompleted,
+  isItemRated,
   parseFeedbackRating,
   sortWorkoutItems,
   tickTimer,
+  workoutItemStatusLabel,
   type WorkoutDetailItem,
 } from "@/lib/workouts";
 
@@ -374,7 +376,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
                         type="button"
                         className={`slot-chip${isActive ? " slot-chip--active" : ""}${
                           item.is_skipped ? " slot-chip--skipped" : ""
-                        }${item.rating !== null && !item.is_skipped ? " slot-chip--rated" : ""}`}
+                        }${isItemRated(item) ? " slot-chip--rated" : ""}`}
                         onClick={() => selectSlot(index)}
                         aria-current={isActive ? "step" : undefined}
                         aria-label={`Слот ${index + 1} из ${items.length}: ${item.exercise.title}${
@@ -415,17 +417,13 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
                     className={`badge ${
                       activeItem.is_skipped
                         ? "badge--danger"
-                        : activeItem.rating !== null
+                        : isItemRated(activeItem)
                           ? "badge--success"
                           : "badge--neutral"
                     }`}
                     data-testid="workout-item-status"
                   >
-                    {activeItem.is_skipped
-                      ? "Пропущено"
-                      : activeItem.rating !== null
-                        ? `Оценка ${activeItem.rating} / 10`
-                        : "Не оценено"}
+                    {workoutItemStatusLabel(activeItem)}
                   </span>
                 </div>
 

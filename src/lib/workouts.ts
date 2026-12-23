@@ -94,6 +94,24 @@ export function isItemCompleted(item: WorkoutDetailItem): boolean {
   return item.is_skipped || item.rating !== null;
 }
 
+/** Оценка 1–10 выставлена (служебный rating = -1 после замены оценкой не является). */
+export function isItemRated(item: Pick<WorkoutDetailItem, "rating" | "is_skipped">): boolean {
+  return !item.is_skipped && item.rating !== null && item.rating >= RATING_MIN;
+}
+
+/** Человекочитаемый статус элемента плана для UI выполнения тренировки. */
+export function workoutItemStatusLabel(
+  item: Pick<WorkoutDetailItem, "rating" | "is_skipped">,
+): string {
+  if (item.is_skipped) {
+    return "Пропущено";
+  }
+  if (isItemRated(item)) {
+    return `Оценка ${item.rating} / 10`;
+  }
+  return "Не оценено";
+}
+
 export function sortWorkoutItems(items: readonly WorkoutDetailItem[]): WorkoutDetailItem[] {
   return [...items].sort((a, b) => a.order - b.order);
 }

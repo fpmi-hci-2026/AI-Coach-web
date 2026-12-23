@@ -7,11 +7,13 @@ import {
   extractWorkoutSummary,
   formatTimer,
   isItemCompleted,
+  isItemRated,
   isValidFeedbackRating,
   mentionsExercise,
   parseFeedbackRating,
   sortWorkoutItems,
   tickTimer,
+  workoutItemStatusLabel,
 } from "./workouts";
 import { describeHistoryExercise, getHistoryEntryStats } from "./history";
 
@@ -134,7 +136,30 @@ describe("workouts helpers", () => {
     expect(replaced.rating).toBe(-1);
     expect(replaced.is_skipped).toBe(false);
     expect(isItemCompleted(replaced)).toBe(true);
+    expect(isItemRated(replaced)).toBe(false);
+    expect(workoutItemStatusLabel(replaced)).toBe("Не оценено");
     expect(isItemCompleted(makeItem())).toBe(false);
+  });
+
+  it("формирует статус элемента плана: пропуск, оценка 1–10, сброс после замены", () => {
+    expect(workoutItemStatusLabel(makeItem())).toBe("Не оценено");
+    expect(isItemRated(makeItem())).toBe(false);
+
+    const rated = makeItem({ rating: 8, is_skipped: false });
+    expect(isItemRated(rated)).toBe(true);
+    expect(workoutItemStatusLabel(rated)).toBe("Оценка 8 / 10");
+
+    const minimalRating = makeItem({ rating: 1, is_skipped: false });
+    expect(isItemRated(minimalRating)).toBe(true);
+    expect(workoutItemStatusLabel(minimalRating)).toBe("Оценка 1 / 10");
+
+    const skipped = makeItem({ rating: -1, is_skipped: true });
+    expect(isItemRated(skipped)).toBe(false);
+    expect(workoutItemStatusLabel(skipped)).toBe("Пропущено");
+
+    const resetAfterReplace = makeItem({ rating: -1, is_skipped: false });
+    expect(isItemRated(resetAfterReplace)).toBe(false);
+    expect(workoutItemStatusLabel(resetAfterReplace)).toBe("Не оценено");
   });
 
   it("сортирует элементы плана по порядку", () => {
