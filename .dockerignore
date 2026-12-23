@@ -5,6 +5,7 @@ build
 coverage
 .git
 .github
+e2e
 npm-debug.log*
 README.md
 docs

@@ -9,8 +9,19 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:unit": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "e2e:install": "npm --prefix e2e install",
+    "e2e:browsers": "npx --prefix e2e playwright install chromium firefox",
+    "e2e": "npm --prefix e2e test",
+    "e2e:ui": "npm --prefix e2e run test:ui",
+    "e2e:api": "npm --prefix e2e run test:api",
+    "e2e:chromium": "npm --prefix e2e run test:chromium",
+    "e2e:mobile": "npm --prefix e2e run test:mobile",
+    "e2e:visual": "npm --prefix e2e run test:visual",
+    "e2e:a11y": "npm --prefix e2e run test:a11y",
+    "e2e:typecheck": "npm --prefix e2e run typecheck"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

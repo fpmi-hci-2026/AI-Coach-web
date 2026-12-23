@@ -1,0 +1,167 @@
+name: E2E
+
+on:
+  push:
+    branches: [master, main, develop, "lab*", "feature/**"]
+  pull_request:
+    branches: [master, main, develop]
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Перегенерировать linux-эталоны визуальной регрессии и закоммитить"
+        type: boolean
+        default: false
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright E2E + API + visual + a11y + k6
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # нужно только для коммита linux-эталонов (push в master / workflow_dispatch)
+    env:
+      CI: "true"
+      E2E_PROFILE: ci
+      BASE_URL: http://localhost:3000
+      API_URL: http://localhost:8000
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: AdminE2EPass123!
+      USER_EMAIL: user@example.com
+      USER_PASSWORD: UserE2EPass123!
+    steps:
+      - name: Checkout web
+        uses: actions/checkout@v4
+        with:
+          path: AI-Coach-web
+
+      - name: Checkout backend (для docker compose)
+        uses: actions/checkout@v4
+        with:
+          repository: fpmi-hci-2026/AI-Coach-backend
+          ref: master
+          path: AI-Coach-backend
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: AI-Coach-web/e2e/package-lock.json
+
+      - name: Install E2E dependencies
+        working-directory: AI-Coach-web/e2e
+        run: npm ci
+
+      - name: Install Playwright browsers (Chromium + Firefox)
+        working-directory: AI-Coach-web/e2e
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Start stack (PostgreSQL + backend + web)
+        working-directory: AI-Coach-web/e2e
+        run: |
+          docker compose -f docker-compose.e2e.yml up -d --build --wait --wait-timeout 300
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/health/db
+          curl -fsS -o /dev/null -w "web /login: %{http_code}\n" http://localhost:3000/login
+
+      - name: k6 load smoke (health, catalog, form-data)
+        if: ${{ !inputs.update_snapshots }}
+        working-directory: AI-Coach-web/e2e
+        run: |
+          set -o pipefail
+          mkdir -p k6/results
+          docker run --rm -v "$PWD/k6:/scripts" -w /scripts \
+            --add-host=host.docker.internal:host-gateway \
+            grafana/k6 run -e API_URL=http://host.docker.internal:8000 \
+            --summary-export=results/smoke-summary.json smoke.js | tee k6/results/smoke-run.txt
+
+      - name: Bootstrap Linux visual baselines (first run with visual tests)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && !inputs.update_snapshots }}
+        working-directory: AI-Coach-web/e2e
+        run: |
+          if [ -f tests/ui/visual.spec.ts ] && ! compgen -G "tests/ui/visual.spec.ts-snapshots/*-linux.png" > /dev/null; then
+            echo "Linux-эталоны отсутствуют — генерируем в окружении CI"
+            npx playwright test --grep "@visual" --update-snapshots missing
+            git -C "$GITHUB_WORKSPACE/AI-Coach-web" config user.name "github-actions[bot]"
+            git -C "$GITHUB_WORKSPACE/AI-Coach-web" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$GITHUB_WORKSPACE/AI-Coach-web" add e2e/tests
+            if ! git -C "$GITHUB_WORKSPACE/AI-Coach-web" diff --cached --quiet; then
+              git -C "$GITHUB_WORKSPACE/AI-Coach-web" commit -m "LR9: add linux visual baselines [skip ci]"
+              git -C "$GITHUB_WORKSPACE/AI-Coach-web" push
+            fi
+          fi
+
+      - name: Update visual snapshots (manual dispatch)
+        if: ${{ inputs.update_snapshots }}
+        working-directory: AI-Coach-web/e2e
+        run: |
+          npx playwright test --grep "@visual" --update-snapshots
+          git -C "$GITHUB_WORKSPACE/AI-Coach-web" config user.name "github-actions[bot]"
+          git -C "$GITHUB_WORKSPACE/AI-Coach-web" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$GITHUB_WORKSPACE/AI-Coach-web" add e2e/tests
+          if ! git -C "$GITHUB_WORKSPACE/AI-Coach-web" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE/AI-Coach-web" commit -m "LR9: update visual baselines [skip ci]"
+            git -C "$GITHUB_WORKSPACE/AI-Coach-web" push
+          fi
+
+      - name: Run Playwright tests (API + UI + visual + a11y)
+        if: ${{ !inputs.update_snapshots }}
+        working-directory: AI-Coach-web/e2e
+        run: npx playwright test
+
+      - name: Collect docker logs
+        if: failure()
+        working-directory: AI-Coach-web/e2e
+        run: docker compose -f docker-compose.e2e.yml logs --no-color > docker-logs.txt || true
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: AI-Coach-web/e2e/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload JUnit XML and JSON results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            AI-Coach-web/e2e/test-results/junit.xml
+            AI-Coach-web/e2e/test-results/results.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload failure artifacts (screenshots, traces, videos, docker logs)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            AI-Coach-web/e2e/test-results/artifacts/
+            AI-Coach-web/e2e/docker-logs.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload k6 smoke results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-smoke
+          path: AI-Coach-web/e2e/k6/results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop stack
+        if: always()
+        working-directory: AI-Coach-web/e2e
+        run: docker compose -f docker-compose.e2e.yml down -v
