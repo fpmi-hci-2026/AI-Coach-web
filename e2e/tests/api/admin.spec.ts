@@ -1,6 +1,7 @@
 import { test, expect } from "../../fixtures/test";
 import { uniqueEmail, uniqueName, uniqueTag, TEST_PASSWORD } from "../../utils/data";
 import { ApiClient } from "../../utils/api-client";
+import { withLock } from "../../utils/lock";
 
 async function ignoreStatus(promise: Promise<unknown>): Promise<void> {
   try {
@@ -183,113 +184,115 @@ test.describe("API: администрирование, RBAC, CRUD, 409/404/422"
   });
 
   test("API-20 веса модели: инвариант «ровно один активный», 409 для активного, активация нового, валидация 422", async ({ api, adminToken }) => {
-    const suffix = uniqueTag("weights");
-    const initial = await api.adminListSettings(adminToken);
-    expect(initial.status).toBe(200);
-    const initialActive = initial.items.filter((item) => item.is_active === true);
-    expect(initialActive).toHaveLength(1);
-    const original = initialActive[0] as {
-      id: number;
-      name: string;
-      weight_body: number;
-      weight_equip: number;
-      weight_level: number;
-      is_active: boolean;
-    };
-    let createdId: number | null = null;
+    await withLock("admin-settings", async () => {
+      const suffix = uniqueTag("weights");
+      const initial = await api.adminListSettings(adminToken);
+      expect(initial.status).toBe(200);
+      const initialActive = initial.items.filter((item) => item.is_active === true);
+      expect(initialActive).toHaveLength(1);
+      const original = initialActive[0] as {
+        id: number;
+        name: string;
+        weight_body: number;
+        weight_equip: number;
+        weight_level: number;
+        is_active: boolean;
+      };
+      let createdId: number | null = null;
 
-    try {
-      const deactivate = await api.adminUpdateSetting(adminToken, original.id, {
-        name: original.name,
-        weight_body: original.weight_body,
-        weight_equip: original.weight_equip,
-        weight_level: original.weight_level,
-        is_active: false,
-      });
-      expect(deactivate.status()).toBe(409);
-      expect((await deactivate.json()) as { detail: string }).toEqual({
-        detail: expect.stringMatching(/активный профиль/i),
-      });
+      try {
+        const deactivate = await api.adminUpdateSetting(adminToken, original.id, {
+          name: original.name,
+          weight_body: original.weight_body,
+          weight_equip: original.weight_equip,
+          weight_level: original.weight_level,
+          is_active: false,
+        });
+        expect(deactivate.status()).toBe(409);
+        expect((await deactivate.json()) as { detail: string }).toEqual({
+          detail: expect.stringMatching(/активный профиль/i),
+        });
 
-      const deleteActive = await api.adminDeleteSetting(adminToken, original.id);
-      expect(deleteActive.status()).toBe(409);
+        const deleteActive = await api.adminDeleteSetting(adminToken, original.id);
+        expect(deleteActive.status()).toBe(409);
 
-      for (const invalid of [
-        { name: uniqueTag("bad"), weight_body: -0.1, weight_equip: 0.2, weight_level: 0.5, is_active: false },
-        { name: uniqueTag("bad"), weight_body: 0.5, weight_equip: 1.1, weight_level: 0.5, is_active: false },
-        { name: "", weight_body: 0.5, weight_equip: 0.2, weight_level: 0.5, is_active: false },
-      ]) {
-        const response = await api.adminCreateSetting(adminToken, invalid);
-        expect(response.status(), JSON.stringify(invalid)).toBe(422);
-      }
+        for (const invalid of [
+          { name: uniqueTag("bad"), weight_body: -0.1, weight_equip: 0.2, weight_level: 0.5, is_active: false },
+          { name: uniqueTag("bad"), weight_body: 0.5, weight_equip: 1.1, weight_level: 0.5, is_active: false },
+          { name: "", weight_body: 0.5, weight_equip: 0.2, weight_level: 0.5, is_active: false },
+        ]) {
+          const response = await api.adminCreateSetting(adminToken, invalid);
+          expect(response.status(), JSON.stringify(invalid)).toBe(422);
+        }
 
-      const created = await api.adminCreateSetting(adminToken, {
-        name: suffix,
-        weight_body: 0.7,
-        weight_equip: 0.2,
-        weight_level: 0.5,
-        is_active: false,
-      });
-      expect(created.status()).toBe(201);
-      const setting = (await created.json()) as { id: number; is_active: boolean };
-      expect(setting.is_active).toBe(false);
-      createdId = setting.id;
+        const created = await api.adminCreateSetting(adminToken, {
+          name: suffix,
+          weight_body: 0.7,
+          weight_equip: 0.2,
+          weight_level: 0.5,
+          is_active: false,
+        });
+        expect(created.status()).toBe(201);
+        const setting = (await created.json()) as { id: number; is_active: boolean };
+        expect(setting.is_active).toBe(false);
+        createdId = setting.id;
 
-      const activate = await api.adminUpdateSetting(adminToken, createdId, {
-        name: suffix,
-        weight_body: 0.7,
-        weight_equip: 0.2,
-        weight_level: 0.5,
-        is_active: true,
-      });
-      expect(activate.status()).toBe(200);
-      expect((await activate.json()) as { is_active: boolean }).toEqual(
-        expect.objectContaining({ id: createdId, is_active: true }),
-      );
-
-      const afterActivation = await api.adminListSettings(adminToken);
-      const activeAfter = afterActivation.items.filter((item) => item.is_active === true);
-      expect(activeAfter.map((item) => item.id)).toEqual([createdId]);
-      const originalAfter = afterActivation.items.find((item) => item.id === original.id);
-      expect(originalAfter?.is_active).toBe(false);
-
-      // Восстанавливаем исходный активный профиль.
-      const restore = await api.adminUpdateSetting(adminToken, original.id, {
-        name: original.name,
-        weight_body: original.weight_body,
-        weight_equip: original.weight_equip,
-        weight_level: original.weight_level,
-        is_active: true,
-      });
-      expect(restore.status()).toBe(200);
-      const restoredList = await api.adminListSettings(adminToken);
-      expect(restoredList.items.filter((item) => item.is_active === true).map((item) => item.id)).toEqual([
-        original.id,
-      ]);
-
-      const deleted = await api.adminDeleteSetting(adminToken, createdId);
-      expect(deleted.status()).toBe(200);
-      const repeated = await api.adminDeleteSetting(adminToken, createdId);
-      expect(repeated.status()).toBe(404);
-      createdId = null;
-    } finally {
-      if (createdId !== null) {
-        await ignoreStatus(api.adminDeleteSetting(adminToken, createdId));
-      }
-      const check = await api.adminListSettings(adminToken);
-      const activeNow = check.items.find((item) => item.is_active === true);
-      if (!activeNow || activeNow.id !== original.id) {
-        await ignoreStatus(
-          api.adminUpdateSetting(adminToken, original.id, {
-            name: original.name,
-            weight_body: original.weight_body,
-            weight_equip: original.weight_equip,
-            weight_level: original.weight_level,
-            is_active: true,
-          }),
+        const activate = await api.adminUpdateSetting(adminToken, createdId, {
+          name: suffix,
+          weight_body: 0.7,
+          weight_equip: 0.2,
+          weight_level: 0.5,
+          is_active: true,
+        });
+        expect(activate.status()).toBe(200);
+        expect((await activate.json()) as { is_active: boolean }).toEqual(
+          expect.objectContaining({ id: createdId, is_active: true }),
         );
+
+        const afterActivation = await api.adminListSettings(adminToken);
+        const activeAfter = afterActivation.items.filter((item) => item.is_active === true);
+        expect(activeAfter.map((item) => item.id)).toEqual([createdId]);
+        const originalAfter = afterActivation.items.find((item) => item.id === original.id);
+        expect(originalAfter?.is_active).toBe(false);
+
+        // Восстанавливаем исходный активный профиль.
+        const restore = await api.adminUpdateSetting(adminToken, original.id, {
+          name: original.name,
+          weight_body: original.weight_body,
+          weight_equip: original.weight_equip,
+          weight_level: original.weight_level,
+          is_active: true,
+        });
+        expect(restore.status()).toBe(200);
+        const restoredList = await api.adminListSettings(adminToken);
+        expect(restoredList.items.filter((item) => item.is_active === true).map((item) => item.id)).toEqual([
+          original.id,
+        ]);
+
+        const deleted = await api.adminDeleteSetting(adminToken, createdId);
+        expect(deleted.status()).toBe(200);
+        const repeated = await api.adminDeleteSetting(adminToken, createdId);
+        expect(repeated.status()).toBe(404);
+        createdId = null;
+      } finally {
+        if (createdId !== null) {
+          await ignoreStatus(api.adminDeleteSetting(adminToken, createdId));
+        }
+        const check = await api.adminListSettings(adminToken);
+        const activeNow = check.items.find((item) => item.is_active === true);
+        if (!activeNow || activeNow.id !== original.id) {
+          await ignoreStatus(
+            api.adminUpdateSetting(adminToken, original.id, {
+              name: original.name,
+              weight_body: original.weight_body,
+              weight_equip: original.weight_equip,
+              weight_level: original.weight_level,
+              is_active: true,
+            }),
+          );
+        }
       }
-    }
+    });
   });
 
   test("API-21 пользователи: список и пагинация с Content-Range, смена роли 200, 404/422, доступ только admin", async ({ api, user, adminToken }) => {
@@ -350,6 +353,14 @@ test.describe("API: администрирование, RBAC, CRUD, 409/404/422"
     const invalidExercise = await api.get("/api/admin/exercises/0", adminToken);
     expect(invalidExercise.status()).toBe(422);
 
+    // Гарантируем минимум две записи аудита, созданные этим тестом (журнал общий для всех воркеров).
+    const injuryName = uniqueTag("audit-injury");
+    const createdInjury = await api.adminCreateInjury(adminToken, { name: injuryName, word: "Spine_Load" });
+    expect(createdInjury.status()).toBe(201);
+    const createdInjuryId = ((await createdInjury.json()) as { id: number }).id;
+    const deletedInjury = await api.adminDeleteInjury(adminToken, createdInjuryId);
+    expect(deletedInjury.status()).toBe(200);
+
     const audit = await api.adminAudit(adminToken, { limit: 10, skip: 0 });
     expect(audit.status).toBe(200);
     expect(audit.contentRange).toMatch(/^audit-log \d+-\d+\/\d+$/);
@@ -370,15 +381,21 @@ test.describe("API: администрирование, RBAC, CRUD, 409/404/422"
     expect(successOnly.items.length).toBeGreaterThan(0);
     expect(successOnly.items.every((entry) => entry.status === "success")).toBe(true);
 
-    const generateOnly = await api.adminAudit(adminToken, { action: "generate_workout", limit: 20 });
-    expect(generateOnly.status).toBe(200);
-    expect(generateOnly.items.every((entry) => entry.action === "generate_workout")).toBe(true);
+    const createOnly = await api.adminAudit(adminToken, { action: "create_injury", limit: 20 });
+    expect(createOnly.status).toBe(200);
+    expect(createOnly.items.length).toBeGreaterThan(0);
+    expect(createOnly.items.every((entry) => entry.action === "create_injury")).toBe(true);
 
+    // Пагинация проверяется структурно: журнал аудита живой и может пополняться параллельными
+    // тестами, поэтому сравнивать id записей между двумя запросами некорректно.
     const page = await api.adminAudit(adminToken, { skip: 0, limit: 1 });
+    expect(page.status).toBe(200);
     expect(page.items).toHaveLength(1);
+    expect(page.contentRange).toMatch(/^audit-log 0-0\/\d+$/);
     const secondPage = await api.adminAudit(adminToken, { skip: 1, limit: 1 });
+    expect(secondPage.status).toBe(200);
     expect(secondPage.items).toHaveLength(1);
-    expect(secondPage.items[0].id).not.toBe(page.items[0].id);
+    expect(secondPage.contentRange).toMatch(/^audit-log 1-1\/\d+$/);
 
     const invalidStatus = await api.adminAudit(adminToken, { status: "weird" });
     expect(invalidStatus.status).toBe(422);

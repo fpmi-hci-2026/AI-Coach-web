@@ -134,20 +134,24 @@ test.describe("UI: история тренировок и статистика",
 
   test("ошибка загрузки истории → состояние ошибки, повтор загружает список", async ({ page, user, api, loginAs }) => {
     const generated = await api.generate(user.token);
-    await page.route("**/api/workouts/history?**", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ detail: "Внутренняя ошибка сервера" }),
-      }),
-    );
+    let failedOnce = false;
+    await page.route("**/api/workouts/history?**", (route) => {
+      if (!failedOnce) {
+        failedOnce = true;
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Внутренняя ошибка сервера" }),
+        });
+      }
+      return route.continue();
+    });
     const history = new HistoryPage(page);
     await loginAs(user.token, "/history");
     await expect(history.errorCard).toBeVisible();
     await expect(history.errorCard).toContainText("Не удалось загрузить историю");
     await expect(history.retryButton).toBeVisible();
 
-    await page.unroute("**/api/workouts/history?**");
     await history.retry();
     await history.waitForList();
     expect(await history.cardIds()).toEqual([generated.workout_id]);
@@ -155,13 +159,18 @@ test.describe("UI: история тренировок и статистика",
 
   test("ошибка статистики не скрывает список; повтор загружает статистику", async ({ page, user, api, loginAs }) => {
     await api.generate(user.token);
-    await page.route("**/api/workouts/stats?**", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ detail: "Статистика временно недоступна" }),
-      }),
-    );
+    let statsFailedOnce = false;
+    await page.route("**/api/workouts/stats?**", (route) => {
+      if (!statsFailedOnce) {
+        statsFailedOnce = true;
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Статистика временно недоступна" }),
+        });
+      }
+      return route.continue();
+    });
     const history = new HistoryPage(page);
     await loginAs(user.token, "/history");
 
@@ -170,7 +179,6 @@ test.describe("UI: история тренировок и статистика",
     await history.waitForList();
     expect(await history.cardCount()).toBe(1);
 
-    await page.unroute("**/api/workouts/stats?**");
     await history.retryStats();
     await expect(history.statsGrid).toBeVisible();
     await expect(history.statsError).toBeHidden();

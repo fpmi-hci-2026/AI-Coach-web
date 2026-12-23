@@ -32,7 +32,8 @@ e2e/
 ├── utils/
 │   ├── env.ts                 # профили local/ci, .env, пути storageState
 │   ├── data.ts                # уникальные данные, тестовые payload'ы
-│   └── api-client.ts          # API-клиент подготовки данных и проверки постусловий
+│   ├── api-client.ts          # API-клиент подготовки данных и проверки постусловий
+│   └── lock.ts                # межпроцессная блокировка для тестов общего состояния (веса)
 ├── tests/
 │   ├── setup/auth.setup.ts    # storageState администратора и пользователя (.auth/*.json)
 │   ├── api/                   # 23 API-теста (auth-catalog.spec.ts, workouts.spec.ts, admin.spec.ts)

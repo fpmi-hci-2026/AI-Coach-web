@@ -3,6 +3,7 @@ import { AdminPage } from "../../pages/admin.page";
 import { AppShell } from "../../pages/app-shell.page";
 import { ADMIN_STORAGE_STATE } from "../../utils/env";
 import { uniqueTag } from "../../utils/data";
+import { withLock } from "../../utils/lock";
 
 test.use({ storageState: ADMIN_STORAGE_STATE });
 
@@ -190,24 +191,26 @@ test.describe("UI: администрирование и разграничен�
   });
 
   test("веса модели: активный профиль нельзя удалить или деактивировать (409 в UI), инвариант сохраняется", async ({ page }) => {
-    const admin = new AdminPage(page);
-    await admin.open();
-    await admin.openTab("settings");
-    await expect(admin.activeBadges()).toHaveCount(1);
-    const activeIds = await admin.activeBadgeIds();
-    const activeId = activeIds[0];
+    await withLock("admin-settings", async () => {
+      const admin = new AdminPage(page);
+      await admin.open();
+      await admin.openTab("settings");
+      await expect(admin.activeBadges()).toHaveCount(1);
+      const activeIds = await admin.activeBadgeIds();
+      const activeId = activeIds[0];
 
-    await admin.deleteSetting(activeId);
-    await expect(admin.settingsActionError).toBeVisible();
-    expect(await admin.settingsActionErrorText()).toContain("Нельзя удалить активный профиль");
-    await expect(admin.activeBadges()).toHaveCount(1);
+      await admin.deleteSetting(activeId);
+      await expect(admin.settingsActionError).toBeVisible();
+      expect(await admin.settingsActionErrorText()).toContain("Нельзя удалить активный профиль");
+      await expect(admin.activeBadges()).toHaveCount(1);
 
-    await admin.toggleSetting(activeId);
-    await expect(admin.settingsActionError).toBeVisible();
-    expect(await admin.settingsActionErrorText()).toContain("Нельзя деактивировать активный профиль");
-    await expect(admin.settingsActiveCount).toHaveText("1");
-    await expect(admin.activeBadges()).toHaveCount(1);
-    await expect(admin.settingsInvariant).toContainText("соблюдён");
+      await admin.toggleSetting(activeId);
+      await expect(admin.settingsActionError).toBeVisible();
+      expect(await admin.settingsActionErrorText()).toContain("Нельзя деактивировать активный профиль");
+      await expect(admin.settingsActiveCount).toHaveText("1");
+      await expect(admin.activeBadges()).toHaveCount(1);
+      await expect(admin.settingsInvariant).toContainText("соблюдён");
+    });
   });
 
   test("слова сложности: валидация, создание, редактирование и удаление через UI", async ({ page, api, adminToken }) => {
@@ -296,7 +299,11 @@ test.describe("UI: администрирование и разграничен�
       await admin.openTab("users");
       await expect(admin.userRows().first()).toBeVisible();
 
-      for (let attempt = 0; attempt < 60; attempt += 1) {
+      // Список упорядочен по id (новые пользователи в конце), а параллельные тесты создают
+      // пользователей постоянно, поэтому число страниц берём из API с запасом.
+      const firstPage = await api.adminListUsers(adminToken, 0, 1);
+      const maxAttempts = Math.ceil((firstPage.total ?? 0) / 10) + 10;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
         foundId = await admin.userIdByEmail(target.email);
         if (foundId !== null) {
           break;

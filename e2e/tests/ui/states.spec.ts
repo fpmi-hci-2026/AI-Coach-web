@@ -28,7 +28,6 @@ test.describe("UI: состояния загрузки и ошибок серв�
     await expect(generator.submitButton).toBeEnabled();
     await expect(generator.muscleChip("quadriceps")).toBeVisible();
     expect(formDataCalls).toBeGreaterThanOrEqual(2);
-    await page.unroute("**/api/workouts/form-data");
   });
 
   test("генератор: ошибка 500 при генерации → generator-error, кнопка снова активна", async ({ page, user, loginAs }) => {

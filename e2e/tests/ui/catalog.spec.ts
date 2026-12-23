@@ -167,19 +167,23 @@ test.describe("UI: каталог упражнений", () => {
 
   test("ошибка сервера 500: состояние ошибки и повторная загрузка по кнопке", async ({ page }) => {
     const catalog = new CatalogPage(page);
-    await page.route("**/api/exercises?**", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({ detail: "Внутренняя ошибка сервера" }),
-      }),
-    );
+    let failedOnce = false;
+    await page.route("**/api/exercises?**", (route) => {
+      if (!failedOnce) {
+        failedOnce = true;
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Внутренняя ошибка сервера" }),
+        });
+      }
+      return route.continue();
+    });
     await catalog.open();
     await expect(catalog.errorCard).toBeVisible();
     await expect(catalog.errorCard).toContainText("Не удалось загрузить каталог");
     await expect(catalog.retryButton).toBeVisible();
 
-    await page.unroute("**/api/exercises?**");
     await catalog.retry();
     await expect(catalog.cards.first()).toBeVisible();
     await expect(catalog.errorCard).toBeHidden();
