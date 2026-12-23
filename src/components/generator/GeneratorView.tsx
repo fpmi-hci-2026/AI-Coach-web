@@ -175,6 +175,11 @@ export function GeneratorView() {
     return () => controller.abort();
   }, [metaReload]);
 
+  const closeXai = useCallback(() => {
+    setXaiExercise(null);
+    lastXaiTriggerRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     if (!xaiExercise) {
       return;
@@ -184,7 +189,8 @@ export function GeneratorView() {
     closeButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setXaiExercise(null);
+        // Закрытие с клавиатуры должно возвращать фокус на кнопку-источник, как и клик.
+        closeXai();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -192,12 +198,7 @@ export function GeneratorView() {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [xaiExercise]);
-
-  const closeXai = useCallback(() => {
-    setXaiExercise(null);
-    lastXaiTriggerRef.current?.focus();
-  }, []);
+  }, [xaiExercise, closeXai]);
 
   const updateForm = useCallback(
     <K extends keyof GeneratorFormValues,>(key: K, value: GeneratorFormValues[K]) => {
