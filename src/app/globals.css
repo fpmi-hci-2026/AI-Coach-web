@@ -1543,7 +1543,8 @@ code {
 }
 
 .choice__hint {
-  color: var(--color-text-secondary);
+  /* Достаточный контраст (≥ 4.5:1) и на белом фоне, и на подсветке выбранного варианта. */
+  color: var(--color-text-on-soft);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
