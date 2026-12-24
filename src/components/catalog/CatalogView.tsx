@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, api } from "@/lib/api/client";
-import type { Exercise, FormDataResponse, UserLevel } from "@/lib/api/types";
+import type { Exercise, ExerciseSort, FormDataResponse, UserLevel } from "@/lib/api/types";
 import {
   EQUIPMENT_LABELS,
   EXERCISE_TYPE_LABELS,
@@ -40,6 +40,13 @@ const EMPTY_FILTERS: Filters = {
 
 const LEVELS: UserLevel[] = ["Beginner", "Intermediate", "Expert"];
 const TYPES = Object.keys(EXERCISE_TYPE_LABELS);
+const SORT_OPTIONS: Array<{ value: "" | ExerciseSort; label: string }> = [
+  { value: "", label: "По умолчанию" },
+  { value: "title_asc", label: "Название А→Я" },
+  { value: "title_desc", label: "Название Я→А" },
+  { value: "id_asc", label: "Сначала по ID ↑" },
+  { value: "id_desc", label: "Сначала по ID ↓" },
+];
 
 function isAbortError(error: unknown): boolean {
   return (
@@ -52,6 +59,7 @@ export function CatalogView() {
   const { token, logout } = useAuth();
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [submittedQuery, setSubmittedQuery] = useState("");
+  const [sort, setSort] = useState<"" | ExerciseSort>("");
   const [skip, setSkip] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -99,6 +107,7 @@ export function CatalogView() {
             equipment: filters.equipment,
             level: filters.level as UserLevel | "",
             type: filters.type,
+            sort: sort || undefined,
             skip,
             limit: PAGE_SIZE,
           },
@@ -144,6 +153,7 @@ export function CatalogView() {
     filters.equipment,
     filters.level,
     filters.type,
+    sort,
     skip,
     reloadKey,
   ]);
@@ -160,9 +170,15 @@ export function CatalogView() {
     setSkip(0);
   };
 
+  const handleSortChange = (value: string) => {
+    setSort(value as "" | ExerciseSort);
+    setSkip(0);
+  };
+
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
     setSubmittedQuery("");
+    setSort("");
     setSkip(0);
     setReloadKey((key) => key + 1);
   };
@@ -308,6 +324,25 @@ export function CatalogView() {
               {typeOptions.map((type) => (
                 <option key={type} value={type}>
                   {labelFor(EXERCISE_TYPE_LABELS, type)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label className="field__label" htmlFor="catalog-sort">
+              Сортировка
+            </label>
+            <select
+              id="catalog-sort"
+              className="input select"
+              value={sort}
+              onChange={(event) => handleSortChange(event.target.value)}
+              data-testid="catalog-sort"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value || "default"} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>

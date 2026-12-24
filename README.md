@@ -108,7 +108,7 @@ npm run build
 ```
 
 Покрытие считается по критичным модулям `src/lib/**` (порог 60 % в `vitest.config.ts`), отчёт
-сохраняется в `coverage/lcov.info`. Фактический результат после ЛР9: **86 тестов**, покрытие
+сохраняется в `coverage/lcov.info`. Фактический результат после ЛР9: **93 теста**, покрытие
 **98,94 %** (statements / lines, 97,90 % ветвей), typecheck, lint и build проходят.
 
 E2E-тесты (после `docker compose -f e2e/docker-compose.e2e.yml up -d --build --wait`):
@@ -126,7 +126,7 @@ npm run e2e:a11y             # доступность (axe)
 Подробности: [`e2e/README.md`](e2e/README.md). Результат локального полного прогона (retries=0):
 **190 исполнений** (23 API + 166 UI + 1 setup), 0 failed, 0 skipped, 0 flaky; k6 smoke:
 7446 запросов, p95 12,46 мс, 0 % ошибок. Отчёт ЛР9 — в
-[`../AI-Coach.wiki/lr9/`](../AI-Coach.wiki/lr9/README.md).
+[`AI-Coach.wiki/lr9/README.md`](https://github.com/fpmi-hci-2026/AI-Coach.wiki/blob/master/lr9/README.md).
 
 ## Проверено вручную/интеграционно (ЛР8)
 
@@ -171,4 +171,4 @@ SonarQube quality gate в CI не подтверждён (секреты `SONAR_
 - E2E-проект: [`e2e/README.md`](e2e/README.md);
 - инфраструктура: [`docs/infra.md`](docs/infra.md);
 - контракт API: `../AI-Coach-backend/openapi/openapi.yaml`;
-- отчёты ЛР: `../AI-Coach.wiki/` (ЛР9 — [`../AI-Coach.wiki/lr9/README.md`](../AI-Coach.wiki/lr9/README.md)).
+- отчёты ЛР: [`AI-Coach.wiki`](https://github.com/fpmi-hci-2026/AI-Coach.wiki/tree/master/) (ЛР9 — [`AI-Coach.wiki/lr9/README.md`](https://github.com/fpmi-hci-2026/AI-Coach.wiki/blob/master/lr9/README.md)).

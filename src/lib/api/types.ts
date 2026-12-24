@@ -79,12 +79,15 @@ export interface SafetySummary {
   safety_guarantee: string;
 }
 
+export type ExerciseSort = "title_asc" | "title_desc" | "id_asc" | "id_desc";
+
 export interface ExerciseSearchParams {
   q?: string;
   body_part?: string;
   equipment?: string;
   level?: UserLevel | "";
   type?: string;
+  sort?: ExerciseSort;
   skip?: number;
   limit?: number;
 }

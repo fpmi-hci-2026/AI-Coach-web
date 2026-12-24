@@ -305,6 +305,7 @@ export const api = {
       equipment: params.equipment,
       level: params.level,
       type: params.type,
+      sort: params.sort,
       skip: params.skip,
       limit: params.limit,
     });

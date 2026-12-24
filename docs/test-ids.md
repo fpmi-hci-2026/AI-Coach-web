@@ -66,7 +66,32 @@
    писем в учебном проекте не настроена — для проверки confirm в E2E берите токен из dev-лога
    backend или создавайте его через прямой доступ к тестовому окружению.
 
-## 4. Генератор тренировки (`/generator`)
+## 4. Каталог упражнений (`/catalog`)
+
+| Элемент | `data-testid` |
+| --- | --- |
+| Поиск | `catalog-search`, `catalog-search-submit`, `catalog-reset` |
+| Фильтры | `catalog-filter-body-part`, `catalog-filter-equipment`, `catalog-filter-level`, `catalog-filter-type` |
+| Сортировка | `catalog-sort` — значения `""` (по умолчанию, параметр `sort` не отправляется), `title_asc` (название А→Я), `title_desc` (название Я→А), `id_asc` (сначала по ID ↑), `id_desc` (сначала по ID ↓) |
+| Служебные | `catalog-meta-warning`, `catalog-total`, `catalog-page` |
+| Состояния | `catalog-loading`, `catalog-error`, `catalog-retry`, `catalog-empty`, `catalog-empty-reset` |
+| Результаты | `catalog-list`, `catalog-card` |
+| Пагинация | `catalog-prev`, `catalog-next` |
+
+Сценарии:
+1. Поиск по названию (`catalog-search` → `catalog-search-submit`) и фильтры по группе мышц,
+   инвентарю, уровню и типу перезапрашивают список (`GET /api/exercises`) со сбросом `skip=0`.
+2. Сортировка: выбор значения в `catalog-sort` сбрасывает `skip` на 0 и перезапрашивает список
+   с параметром `sort=<значение>`; при значении `""` параметр `sort` в запросе отсутствует,
+   порядок карточек прежний. Порядок карточек в `catalog-list` соответствует выбранной сортировке
+   (регистронезависимо по названию / по ID; при равенстве названий — по ID).
+3. Пагинация: `catalog-next`/`catalog-prev` меняют `skip` на ±12, `catalog-page` и `catalog-total`
+   обновляются (общее число из `Content-Range`).
+4. Сброс (`catalog-reset` или `catalog-empty-reset`) очищает поиск, фильтры и сортировку
+   (возвращает значение по умолчанию) и сбрасывает `skip=0`.
+5. Ошибка API → `catalog-error` + `catalog-retry`; пустой результат → `catalog-empty`.
+
+## 5. Генератор тренировки (`/generator`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -105,7 +130,7 @@
    `/workout/{workout_id}`.
 6. Состояние empty до первой генерации: `generator-empty`.
 
-## 5. Выполнение тренировки (`/workout/{workoutId}`)
+## 6. Выполнение тренировки (`/workout/{workoutId}`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -137,7 +162,7 @@
    `workout-active-exercise` меняется.
 7. `workout-complete` → `/history`; тренировка уже сохранена генерацией и видна в истории.
 
-## 6. История тренировок (`/history`)
+## 7. История тренировок (`/history`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -158,7 +183,7 @@
    `history-pagination-page` меняется; `history-prev` возвращает назад.
 5. Ошибка API → `history-error` с `history-retry`; ошибка статистики не скрывает список.
 
-## 7. Профиль (`/profile`)
+## 8. Профиль (`/profile`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -182,7 +207,7 @@
    кнопка разблокирована программно) — `profile-save-error`.
 5. Серверная ошибка (например, неизвестное значение) → `profile-save-error` с `detail`.
 
-## 8. Администрирование (`/admin`, только `role=admin`)
+## 9. Администрирование (`/admin`, только `role=admin`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -217,7 +242,7 @@
    `admin-audit-filter-reset` сбрасывает; у записей есть `<details>` payload.
 8. Обзор: при `active_settings !== 1` показывается `admin-stats-settings-warning`.
 
-## 9. ИИ-помощник (`/assistant`)
+## 10. ИИ-помощник (`/assistant`)
 
 | Элемент | `data-testid` |
 | --- | --- |
@@ -231,7 +256,7 @@
 запуска MCP по stdio/HTTP, Docker, MCP Inspector, список 4 tools / 3 resources / 3 prompts,
 примеры промптов и раздел ограничений безопасности; кнопки копирования показывают «Скопировано».
 
-## 10. Адаптивность, доступность, прочие проверки
+## 11. Адаптивность, доступность, прочие проверки
 
 - Брейкпоинты навигации: `< 1024px` — фиксированная нижняя навигация (5 ссылок, высота ≥ 44px)
   и `position: sticky` шапка; `≥ 1024px` — горизонтальная навигация в шапке, нижняя скрыта.
@@ -249,7 +274,7 @@
 - Маршруты иконок/метаданных: `/favicon.ico`, `/apple-touch-icon.png`, `/icon-192.png`,
   `/icon-512.png`, `/logo.svg` отдаются с 200; `layout.tsx` подключает их через `metadata.icons`.
 
-## 11. Рекомендации для Playwright
+## 12. Рекомендации для Playwright
 
 - Запускайте E2E против реального backend (локально `http://localhost:8000` + web
   `NEXT_PUBLIC_API_URL=http://localhost:8000` или Render). Для seed-администратора берите
