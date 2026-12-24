@@ -36,23 +36,27 @@ export class RegisterPage extends BasePage {
     return this.byTestId("register-login-link");
   }
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/register");
+    return this;
   }
 
-  async fill(name: string, email: string, password: string): Promise<void> {
+  async fill(name: string, email: string, password: string): Promise<this> {
     await this.nameInput.fill(name);
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
+    return this;
   }
 
-  async submit(): Promise<void> {
+  async submit(): Promise<this> {
     await this.submitButton.click();
+    return this;
   }
 
-  async register(name: string, email: string, password: string): Promise<void> {
+  async register(name: string, email: string, password: string): Promise<this> {
     await this.fill(name, email, password);
     await this.submit();
+    return this;
   }
 
   async fieldError(field: RegisterField): Promise<string> {

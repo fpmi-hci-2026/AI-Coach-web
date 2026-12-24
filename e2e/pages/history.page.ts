@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { WorkoutPage } from "./workout.page";
 
 export class HistoryPage extends BasePage {
   constructor(page: Page) {
@@ -90,36 +91,44 @@ export class HistoryPage extends BasePage {
     return this.byTestId(`history-open-${workoutId}`);
   }
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/history");
+    return this;
   }
 
-  async toggle(workoutId: number): Promise<void> {
+  async toggle(workoutId: number): Promise<this> {
     await this.toggleButton(workoutId).click();
+    return this;
   }
 
-  async selectPeriod(days: number): Promise<void> {
+  async selectPeriod(days: number): Promise<this> {
     await this.periodSelect.selectOption(String(days));
+    return this;
   }
 
-  async nextPage(): Promise<void> {
+  async nextPage(): Promise<this> {
     await this.nextButton.click();
+    return this;
   }
 
-  async prevPage(): Promise<void> {
+  async prevPage(): Promise<this> {
     await this.prevButton.click();
+    return this;
   }
 
-  async retry(): Promise<void> {
+  async retry(): Promise<this> {
     await this.retryButton.click();
+    return this;
   }
 
-  async retryStats(): Promise<void> {
+  async retryStats(): Promise<this> {
     await this.statsRetryButton.click();
+    return this;
   }
 
-  async openWorkout(workoutId: number): Promise<void> {
+  async openWorkout(workoutId: number): Promise<WorkoutPage> {
     await this.openLink(workoutId).click();
+    return new WorkoutPage(this.page);
   }
 
   async cardIds(): Promise<number[]> {
@@ -198,7 +207,8 @@ export class HistoryPage extends BasePage {
     return this.statsError.isVisible();
   }
 
-  async waitForList(): Promise<void> {
+  async waitForList(): Promise<this> {
     await this.cards.first().waitFor({ state: "visible" });
+    return this;
   }
 }

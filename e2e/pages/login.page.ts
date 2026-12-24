@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { RegisterPage } from "./register.page";
 
 export class LoginPage extends BasePage {
   constructor(page: Page) {
@@ -34,30 +35,36 @@ export class LoginPage extends BasePage {
     return this.byTestId("login-register-link");
   }
 
-  async open(path = "/login"): Promise<void> {
+  async open(path = "/login"): Promise<this> {
     await this.goto(path);
+    return this;
   }
 
-  async fill(email: string, password: string): Promise<void> {
+  async fill(email: string, password: string): Promise<this> {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
+    return this;
   }
 
-  async submit(): Promise<void> {
+  async submit(): Promise<this> {
     await this.submitButton.click();
+    return this;
   }
 
-  async login(email: string, password: string): Promise<void> {
+  async login(email: string, password: string): Promise<this> {
     await this.fill(email, password);
     await this.submit();
+    return this;
   }
 
-  async goToForgotPassword(): Promise<void> {
+  async goToForgotPassword(): Promise<this> {
     await this.forgotLink.click();
+    return this;
   }
 
-  async goToRegister(): Promise<void> {
+  async goToRegister(): Promise<RegisterPage> {
     await this.registerLink.click();
+    return new RegisterPage(this.page);
   }
 
   async fieldError(field: "email" | "password"): Promise<string> {

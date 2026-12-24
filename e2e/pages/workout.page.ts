@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { HistoryPage } from "./history.page";
 
 export class WorkoutPage extends BasePage {
   constructor(page: Page) {
@@ -118,65 +119,80 @@ export class WorkoutPage extends BasePage {
     return this.page.locator('[data-testid^="workout-slot-"]');
   }
 
-  async open(workoutId: number | string): Promise<void> {
+  async open(workoutId: number | string): Promise<this> {
     await this.goto(`/workout/${workoutId}`);
+    return this;
   }
 
-  async waitForLoaded(): Promise<void> {
+  async waitForLoaded(): Promise<this> {
     await this.activeExercise.waitFor({ state: "visible" });
+    return this;
   }
 
-  async selectRating(rating: number): Promise<void> {
+  async selectRating(rating: number): Promise<this> {
     await this.ratingSelect.selectOption(String(rating));
+    return this;
   }
 
-  async submitRating(): Promise<void> {
+  async submitRating(): Promise<this> {
     await this.ratingSubmit.click();
+    return this;
   }
 
-  async rate(rating: number): Promise<void> {
+  async rate(rating: number): Promise<this> {
     await this.selectRating(rating);
     await this.submitRating();
+    return this;
   }
 
-  async skip(): Promise<void> {
+  async skip(): Promise<this> {
     await this.skipButton.click();
+    return this;
   }
 
-  async replace(): Promise<void> {
+  async replace(): Promise<this> {
     await this.replaceButton.click();
+    return this;
   }
 
-  async nextSlot(): Promise<void> {
+  async nextSlot(): Promise<this> {
     await this.nextSlotButton.click();
+    return this;
   }
 
-  async prevSlot(): Promise<void> {
+  async prevSlot(): Promise<this> {
     await this.prevSlotButton.click();
+    return this;
   }
 
-  async selectSlot(index: number): Promise<void> {
+  async selectSlot(index: number): Promise<this> {
     await this.slot(index).click();
+    return this;
   }
 
-  async startTimer(): Promise<void> {
+  async startTimer(): Promise<this> {
     await this.timerStart.click();
+    return this;
   }
 
-  async pauseTimer(): Promise<void> {
+  async pauseTimer(): Promise<this> {
     await this.timerPause.click();
+    return this;
   }
 
-  async resetTimer(): Promise<void> {
+  async resetTimer(): Promise<this> {
     await this.timerReset.click();
+    return this;
   }
 
-  async complete(): Promise<void> {
+  async complete(): Promise<HistoryPage> {
     await this.completeButton.click();
+    return new HistoryPage(this.page);
   }
 
-  async retry(): Promise<void> {
+  async retry(): Promise<this> {
     await this.retryButton.click();
+    return this;
   }
 
   async activeItemId(): Promise<number> {

@@ -72,37 +72,45 @@ export class CatalogPage extends BasePage {
     return this.byTestId(`catalog-filter-${name.replace("_", "-")}`);
   }
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/catalog");
+    return this;
   }
 
-  async search(query: string): Promise<void> {
+  async search(query: string): Promise<this> {
     await this.searchInput.fill(query);
     await this.searchSubmit.click();
+    return this;
   }
 
-  async selectFilter(name: CatalogFilter, value: string): Promise<void> {
+  async selectFilter(name: CatalogFilter, value: string): Promise<this> {
     await this.filter(name).selectOption(value);
+    return this;
   }
 
-  async resetFilters(): Promise<void> {
+  async resetFilters(): Promise<this> {
     await this.resetButton.click();
+    return this;
   }
 
-  async clickEmptyReset(): Promise<void> {
+  async clickEmptyReset(): Promise<this> {
     await this.emptyResetButton.click();
+    return this;
   }
 
-  async nextPage(): Promise<void> {
+  async nextPage(): Promise<this> {
     await this.nextButton.click();
+    return this;
   }
 
-  async prevPage(): Promise<void> {
+  async prevPage(): Promise<this> {
     await this.prevButton.click();
+    return this;
   }
 
-  async retry(): Promise<void> {
+  async retry(): Promise<this> {
     await this.retryButton.click();
+    return this;
   }
 
   async cardTitles(): Promise<string[]> {

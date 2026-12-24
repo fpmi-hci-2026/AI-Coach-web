@@ -36,12 +36,14 @@ export class AdminPage extends BasePage {
 
   // ---------- Навигация и вкладки ----------
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/admin");
+    return this;
   }
 
-  async waitForOverview(): Promise<void> {
+  async waitForOverview(): Promise<this> {
     await this.byTestId("admin-stats").waitFor({ state: "visible" });
+    return this;
   }
 
   tab(tab: AdminTab): Locator {
@@ -52,13 +54,15 @@ export class AdminPage extends BasePage {
     return this.byTestId(`admin-tabpanel-${tab}`);
   }
 
-  async openTab(tab: AdminTab): Promise<void> {
+  async openTab(tab: AdminTab): Promise<this> {
     await this.tab(tab).click();
     await this.panel(tab).waitFor({ state: "visible" });
+    return this;
   }
 
-  async focusTab(tab: AdminTab): Promise<void> {
+  async focusTab(tab: AdminTab): Promise<this> {
     await this.tab(tab).focus();
+    return this;
   }
 
   async selectedTabTestId(): Promise<string | null> {
@@ -102,8 +106,9 @@ export class AdminPage extends BasePage {
     return (await this.overviewStat(name).innerText()).replace(/\s+/g, " ").trim();
   }
 
-  async refreshStats(): Promise<void> {
+  async refreshStats(): Promise<this> {
     await this.statsRefresh.click();
+    return this;
   }
 
   // ---------- Справочники: ограничения и инвентарь ----------
@@ -156,30 +161,36 @@ export class AdminPage extends BasePage {
     return this.byTestId(`${prefix}-empty`);
   }
 
-  async fillReference(prefix: ReferencePrefix, name: string, word: string): Promise<void> {
+  async fillReference(prefix: ReferencePrefix, name: string, word: string): Promise<this> {
     await this.referenceNameInput(prefix).fill(name);
     await this.referenceWordInput(prefix).fill(word);
+    return this;
   }
 
-  async submitReference(prefix: ReferencePrefix): Promise<void> {
+  async submitReference(prefix: ReferencePrefix): Promise<this> {
     await this.referenceSubmit(prefix).click();
+    return this;
   }
 
-  async createReference(prefix: ReferencePrefix, name: string, word: string): Promise<void> {
+  async createReference(prefix: ReferencePrefix, name: string, word: string): Promise<this> {
     await this.fillReference(prefix, name, word);
     await this.submitReference(prefix);
+    return this;
   }
 
-  async startEditReference(prefix: ReferencePrefix, id: number): Promise<void> {
+  async startEditReference(prefix: ReferencePrefix, id: number): Promise<this> {
     await this.referenceEditButton(prefix, id).click();
+    return this;
   }
 
-  async deleteReference(prefix: ReferencePrefix, id: number): Promise<void> {
+  async deleteReference(prefix: ReferencePrefix, id: number): Promise<this> {
     await this.referenceDeleteButton(prefix, id).click();
+    return this;
   }
 
-  async cancelReferenceEdit(prefix: ReferencePrefix): Promise<void> {
+  async cancelReferenceEdit(prefix: ReferencePrefix): Promise<this> {
     await this.referenceCancelButton(prefix).click();
+    return this;
   }
 
   async referenceRowText(prefix: ReferencePrefix, id: number): Promise<string> {
@@ -264,26 +275,31 @@ export class AdminPage extends BasePage {
     return this.byTestId(`admin-word-delete-${id}`);
   }
 
-  async fillWord(word: string, mod: string): Promise<void> {
+  async fillWord(word: string, mod: string): Promise<this> {
     await this.wordWordInput.fill(word);
     await this.wordModInput.fill(mod);
+    return this;
   }
 
-  async submitWord(): Promise<void> {
+  async submitWord(): Promise<this> {
     await this.wordSubmit.click();
+    return this;
   }
 
-  async createWord(word: string, mod: string): Promise<void> {
+  async createWord(word: string, mod: string): Promise<this> {
     await this.fillWord(word, mod);
     await this.submitWord();
+    return this;
   }
 
-  async startEditWord(id: number): Promise<void> {
+  async startEditWord(id: number): Promise<this> {
     await this.wordEditButton(id).click();
+    return this;
   }
 
-  async deleteWord(id: number): Promise<void> {
+  async deleteWord(id: number): Promise<this> {
     await this.wordDeleteButton(id).click();
+    return this;
   }
 
   async wordIdByText(word: string): Promise<number | null> {
@@ -398,7 +414,7 @@ export class AdminPage extends BasePage {
     return this.byTestId(`admin-settings-delete-${id}`);
   }
 
-  async fillSettings(values: SettingsFormValues): Promise<void> {
+  async fillSettings(values: SettingsFormValues): Promise<this> {
     await this.settingsNameInput.fill(values.name);
     if (values.weight_body !== undefined) {
       await this.settingsBodyInput.fill(values.weight_body);
@@ -412,27 +428,33 @@ export class AdminPage extends BasePage {
     if (values.is_active !== undefined) {
       await this.settingsActiveCheckbox.setChecked(values.is_active);
     }
+    return this;
   }
 
-  async submitSettings(): Promise<void> {
+  async submitSettings(): Promise<this> {
     await this.settingsSubmit.click();
+    return this;
   }
 
-  async createSetting(values: SettingsFormValues): Promise<void> {
+  async createSetting(values: SettingsFormValues): Promise<this> {
     await this.fillSettings(values);
     await this.submitSettings();
+    return this;
   }
 
-  async editSetting(id: number): Promise<void> {
+  async editSetting(id: number): Promise<this> {
     await this.settingsEditButton(id).click();
+    return this;
   }
 
-  async toggleSetting(id: number): Promise<void> {
+  async toggleSetting(id: number): Promise<this> {
     await this.settingsToggleButton(id).click();
+    return this;
   }
 
-  async deleteSetting(id: number): Promise<void> {
+  async deleteSetting(id: number): Promise<this> {
     await this.settingsDeleteButton(id).click();
+    return this;
   }
 
   async settingsIdByName(name: string): Promise<number | null> {
@@ -556,17 +578,20 @@ export class AdminPage extends BasePage {
     }, email);
   }
 
-  async selectUserRole(userId: number, role: "user" | "admin"): Promise<void> {
+  async selectUserRole(userId: number, role: "user" | "admin"): Promise<this> {
     await this.userRoleSelect(userId).selectOption(role);
+    return this;
   }
 
-  async saveUserRole(userId: number): Promise<void> {
+  async saveUserRole(userId: number): Promise<this> {
     await this.userSaveButton(userId).click();
+    return this;
   }
 
-  async changeUserRole(userId: number, role: "user" | "admin"): Promise<void> {
+  async changeUserRole(userId: number, role: "user" | "admin"): Promise<this> {
     await this.selectUserRole(userId, role);
     await this.saveUserRole(userId);
+    return this;
   }
 
   async userRoleText(userId: number): Promise<string> {
@@ -585,12 +610,14 @@ export class AdminPage extends BasePage {
     return (await this.usersSuccess.innerText()).replace(/\s+/g, " ").trim();
   }
 
-  async usersNextPage(): Promise<void> {
+  async usersNextPage(): Promise<this> {
     await this.usersNextButton.click();
+    return this;
   }
 
-  async usersPrevPage(): Promise<void> {
+  async usersPrevPage(): Promise<this> {
     await this.usersPrevButton.click();
+    return this;
   }
 
   async usersPageText(): Promise<string> {
@@ -639,8 +666,9 @@ export class AdminPage extends BasePage {
     return this.byTestId("admin-exercises-page");
   }
 
-  async openExercise(id: number): Promise<void> {
+  async openExercise(id: number): Promise<this> {
     await this.exerciseOpenButton(id).click();
+    return this;
   }
 
   async openExerciseByTitle(title: string): Promise<number> {
@@ -660,8 +688,9 @@ export class AdminPage extends BasePage {
     return rowId;
   }
 
-  async closeExercise(): Promise<void> {
+  async closeExercise(): Promise<this> {
     await this.exerciseDetailClose.click();
+    return this;
   }
 
   async exerciseDetailTitleText(): Promise<string> {
@@ -676,12 +705,14 @@ export class AdminPage extends BasePage {
     return (await this.exerciseRow(id).innerText()).replace(/\s+/g, " ").trim();
   }
 
-  async exercisesNextPage(): Promise<void> {
+  async exercisesNextPage(): Promise<this> {
     await this.exercisesNextButton.click();
+    return this;
   }
 
-  async exercisesPrevPage(): Promise<void> {
+  async exercisesPrevPage(): Promise<this> {
     await this.exercisesPrevButton.click();
+    return this;
   }
 
   async exercisesPageText(): Promise<string> {
@@ -742,7 +773,7 @@ export class AdminPage extends BasePage {
     return this.byTestId("admin-audit-page");
   }
 
-  async applyAuditFilters(filters: AuditFilters): Promise<void> {
+  async applyAuditFilters(filters: AuditFilters): Promise<this> {
     if (filters.action !== undefined) {
       await this.auditActionInput.fill(filters.action);
     }
@@ -753,10 +784,12 @@ export class AdminPage extends BasePage {
       await this.auditStatusSelect.selectOption(filters.status);
     }
     await this.auditSubmit.click();
+    return this;
   }
 
-  async resetAuditFilters(): Promise<void> {
+  async resetAuditFilters(): Promise<this> {
     await this.auditReset.click();
+    return this;
   }
 
   async auditRowTexts(): Promise<string[]> {

@@ -30,12 +30,12 @@ test.describe("UI: каталог упражнений", () => {
       }
     });
 
-    await catalog.open();
-    await expect(catalog.cards.first()).toBeVisible();
-    await catalog.nextPage();
-    await expect(catalog.pageText).toHaveText("Страница 2 из 243");
+    const opened = await catalog.open();
+    await expect(opened.cards.first()).toBeVisible();
+    await opened.nextPage();
+    await expect(opened.pageText).toHaveText("Страница 2 из 243");
 
-    await catalog.search("press");
+    await opened.search("press");
     await expect(catalog.cards.first()).toBeVisible();
     const titles = await catalog.cardTitles();
     expect(titles.length).toBeGreaterThan(0);
@@ -90,12 +90,11 @@ test.describe("UI: каталог упражнений", () => {
     await catalog.open();
     await expect(catalog.cards.first()).toBeVisible();
 
-    await catalog.search("press");
-    await catalog.selectFilter("level", "Beginner");
-    await expect(catalog.cards.first()).toBeVisible();
-    await expect(catalog.totalText).not.toHaveText("Найдено упражнений: 2909");
+    const filtered = await (await (await catalog.open()).search("press")).selectFilter("level", "Beginner");
+    await expect(filtered.cards.first()).toBeVisible();
+    await expect(filtered.totalText).not.toHaveText("Найдено упражнений: 2909");
 
-    await catalog.resetFilters();
+    await filtered.resetFilters();
     await expect(catalog.totalText).toHaveText("Найдено упражнений: 2909");
     expect(await catalog.searchValue()).toBe("");
     expect(await catalog.selectedValue("body_part")).toBe("");

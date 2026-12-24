@@ -114,40 +114,49 @@ export class ProfilePage extends BasePage {
     return this.byTestId(`profile-injury-${slug}`);
   }
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/profile");
+    return this;
   }
 
-  async waitForForm(): Promise<void> {
+  async waitForForm(): Promise<this> {
     await this.saveButton.waitFor({ state: "visible" });
+    return this;
   }
 
-  async selectLevel(level: string): Promise<void> {
+  async selectLevel(level: string): Promise<this> {
     await this.levelSelect.selectOption(level);
+    return this;
   }
 
-  async toggleEquipment(slug: string): Promise<void> {
+  async toggleEquipment(slug: string): Promise<this> {
     await this.equipmentChip(slug).click();
+    return this;
   }
 
-  async toggleInjury(slug: string): Promise<void> {
+  async toggleInjury(slug: string): Promise<this> {
     await this.injuryChip(slug).click();
+    return this;
   }
 
-  async clearEquipment(): Promise<void> {
+  async clearEquipment(): Promise<this> {
     await this.clearEquipmentButton.click();
+    return this;
   }
 
-  async clearInjuries(): Promise<void> {
+  async clearInjuries(): Promise<this> {
     await this.clearInjuriesButton.click();
+    return this;
   }
 
-  async save(): Promise<void> {
+  async save(): Promise<this> {
     await this.saveButton.click();
+    return this;
   }
 
-  async reset(): Promise<void> {
+  async reset(): Promise<this> {
     await this.resetButton.click();
+    return this;
   }
 
   async levelText(): Promise<string> {

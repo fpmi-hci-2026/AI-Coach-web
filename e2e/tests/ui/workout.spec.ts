@@ -1,5 +1,4 @@
 import { test, expect } from "../../fixtures/test";
-import { HistoryPage } from "../../pages/history.page";
 import { WorkoutPage } from "../../pages/workout.page";
 import { ApiClient, TestUser, WorkoutDetailsOut } from "../../utils/api-client";
 
@@ -48,7 +47,6 @@ test.describe("UI: выполнение тренировки, оценка, пр
   test("пропуск упражнения (rating −1): статус, API is_skipped, отметка в истории", async ({ page, user, api, loginAs }) => {
     const workout = await prepareWorkout(api, user);
     const workoutPage = new WorkoutPage(page);
-    const history = new HistoryPage(page);
     const item = workout.items[0];
 
     await loginAs(user.token, `/workout/${workout.id}`);
@@ -63,8 +61,8 @@ test.describe("UI: выполнение тренировки, оценка, пр
     const saved = details.items.find((entry) => entry.workout_item_id === item.workout_item_id);
     expect(saved).toEqual(expect.objectContaining({ rating: -1, is_skipped: true }));
 
-    await workoutPage.complete();
-    await workoutPage.waitForPath(/\/history$/);
+    const history = await workoutPage.complete();
+    await history.waitForPath(/\/history$/);
     await expect(history.cards.first()).toBeVisible();
     expect(await history.cardText(workout.id)).toContain("Пропущено: 1");
     await history.toggle(workout.id);
@@ -172,15 +170,14 @@ test.describe("UI: выполнение тренировки, оценка, пр
   test("завершение тренировки после оценки → /history, карточка содержит оценку", async ({ page, user, api, loginAs }) => {
     const workout = await prepareWorkout(api, user);
     const workoutPage = new WorkoutPage(page);
-    const history = new HistoryPage(page);
 
     await loginAs(user.token, `/workout/${workout.id}`);
     await workoutPage.waitForLoaded();
     await workoutPage.rate(7);
     await expect(workoutPage.feedbackSuccess).toBeVisible();
 
-    await workoutPage.complete();
-    await workoutPage.waitForPath(/\/history$/);
+    const history = await workoutPage.complete();
+    await history.waitForPath(/\/history$/);
     await expect(history.cards.first()).toBeVisible();
     expect(await history.cardText(workout.id)).toContain("Оценено: 1");
     await history.toggle(workout.id);

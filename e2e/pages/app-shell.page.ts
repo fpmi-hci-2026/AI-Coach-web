@@ -1,4 +1,6 @@
 import { Locator, Page } from "@playwright/test";
+import { AdminPage } from "./admin.page";
+import { LoginPage } from "./login.page";
 
 export type PrimaryNavItem = "catalog" | "generator" | "history" | "profile" | "assistant";
 
@@ -34,20 +36,24 @@ export class AppShell {
     return this.page.locator(".mobile-nav__link");
   }
 
-  async logout(): Promise<void> {
+  async logout(): Promise<LoginPage> {
     await this.logoutButton.click();
+    return new LoginPage(this.page);
   }
 
-  async openDesktopNav(item: PrimaryNavItem | "admin"): Promise<void> {
+  async openDesktopNav(item: PrimaryNavItem | "admin"): Promise<this> {
     await this.desktopNav(item).click();
+    return this;
   }
 
-  async openMobileNav(item: PrimaryNavItem): Promise<void> {
+  async openMobileNav(item: PrimaryNavItem): Promise<this> {
     await this.mobileNav(item).click();
+    return this;
   }
 
-  async openAdminFromHeader(): Promise<void> {
+  async openAdminFromHeader(): Promise<AdminPage> {
     await this.headerAdminLink.click();
+    return new AdminPage(this.page);
   }
 
   async currentUserName(): Promise<string> {

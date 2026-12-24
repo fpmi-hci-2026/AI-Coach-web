@@ -4,18 +4,21 @@ import { Locator, Page } from "@playwright/test";
 export abstract class BasePage {
   constructor(protected readonly page: Page) {}
 
-  async goto(path: string): Promise<void> {
+  async goto(path: string): Promise<this> {
     await this.page.goto(path);
+    return this;
   }
 
-  async waitForPath(pattern: string | RegExp): Promise<void> {
+  async waitForPath(pattern: string | RegExp): Promise<this> {
     await this.page.waitForURL(pattern);
+    return this;
   }
 
-  async waitForFonts(): Promise<void> {
+  async waitForFonts(): Promise<this> {
     await this.page.evaluate(async () => {
       await document.fonts.ready;
     });
+    return this;
   }
 
   byTestId(testId: string): Locator {
@@ -30,7 +33,8 @@ export abstract class BasePage {
     return new URL(this.page.url()).search;
   }
 
-  async reload(): Promise<void> {
+  async reload(): Promise<this> {
     await this.page.reload();
+    return this;
   }
 }

@@ -136,7 +136,7 @@ test.describe("UI: история тренировок и статистика",
     const generated = await api.generate(user.token);
     let failedOnce = false;
     await page.route("**/api/workouts/history?**", (route) => {
-      if (!failedOnce) {
+      if (route.request().method() === "GET" && !failedOnce) {
         failedOnce = true;
         return route.fulfill({
           status: 500,

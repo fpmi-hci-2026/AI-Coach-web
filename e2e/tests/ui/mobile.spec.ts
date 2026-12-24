@@ -39,8 +39,9 @@ test.describe("UI: адаптивность и мобильная навигац
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-    await shell.openAdminFromHeader();
-    await page.waitForURL(/\/admin$/);
+    const admin = await shell.openAdminFromHeader();
+    await admin.waitForPath(/\/admin$/);
+    await admin.waitForOverview();
     await expect(page.getByTestId("admin-page")).toBeVisible();
     await expect(page.getByTestId("admin-stats")).toBeVisible();
   });

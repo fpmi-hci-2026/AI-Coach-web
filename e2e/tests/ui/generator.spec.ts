@@ -62,12 +62,13 @@ test.describe("UI: генератор тренировки", () => {
     await generator.waitForReady();
     await expect(generator.emptyState).toBeVisible();
 
-    await generator.selectMuscles(["quadriceps", "glutes"]);
+    const ready = await generator.selectMuscles(["quadriceps", "glutes"]);
     expect(await generator.musclesCountValue()).toBe("2");
-    await generator.setDuration(45);
-    await generator.selectLevel("Intermediate");
-    await generator.submit();
-    await generator.waitForPlan();
+    await ready
+      .setDuration(45)
+      .then((pageObject) => pageObject.selectLevel("Intermediate"))
+      .then((pageObject) => pageObject.submit())
+      .then((pageObject) => pageObject.waitForPlan());
 
     const planIds = await generator.planItemIds();
     expect(planIds.length).toBeGreaterThan(0);

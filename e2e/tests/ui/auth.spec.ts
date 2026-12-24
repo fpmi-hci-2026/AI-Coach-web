@@ -13,8 +13,7 @@ test.describe("UI: регистрация, вход, сессия, права г
     const email = uniqueEmail("reg");
     const name = uniqueName("Регистрация");
 
-    await register.open();
-    await register.register(name, email, TEST_PASSWORD);
+    await (await register.open()).register(name, email, TEST_PASSWORD);
     await register.waitForPath(/\/catalog$/);
 
     await expect(shell.currentUser).toContainText(name);
@@ -32,8 +31,7 @@ test.describe("UI: регистрация, вход, сессия, права г
     const login = new LoginPage(page);
     const shell = new AppShell(page);
 
-    await login.open();
-    await login.login(USER_EMAIL, USER_PASSWORD);
+    await (await login.open()).login(USER_EMAIL, USER_PASSWORD);
     await login.waitForPath(/\/catalog$/);
 
     await expect(page.getByTestId("catalog-list")).toBeVisible();
@@ -128,8 +126,8 @@ test.describe("UI: регистрация, вход, сессия, права г
     await login.waitForPath(/\/catalog$/);
     await expect(shell.currentUser).toContainText(user.name);
 
-    await shell.logout();
-    await page.waitForURL(/\/login(\?.*)?$/);
+    const loginPage = await shell.logout();
+    await loginPage.waitForPath(/\/login(\?.*)?$/);
     expect(new URL(page.url()).pathname).toBe("/login");
     const token = await page.evaluate((key) => window.localStorage.getItem(key), ACCESS_TOKEN_KEY);
     expect(token).toBeNull();
@@ -154,8 +152,7 @@ test.describe("UI: регистрация, вход, сессия, права г
     const login = new LoginPage(page);
     await page.goto("/generator");
     await page.waitForURL(/\/login\?next=%2Fgenerator$/);
-    await login.login(user.email, user.password);
-    await login.waitForPath(/\/generator$/);
+    await (await login.login(user.email, user.password)).waitForPath(/\/generator$/);
     await expect(page.getByTestId("generator-page")).toBeVisible();
   });
 

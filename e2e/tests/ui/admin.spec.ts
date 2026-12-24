@@ -44,8 +44,7 @@ test.describe("UI: администрирование и разграничен�
     let createdId: number | null = null;
 
     try {
-      await admin.open();
-      await admin.openTab("injuries");
+      await (await admin.open()).openTab("injuries");
       await admin.createReference("admin-injury", name, "Spine_Load");
       await expect(admin.referenceSuccess("admin-injury")).toContainText("создана");
       await expect.poll(() => admin.referenceIdByName("admin-injury", name)).not.toBeNull();
@@ -312,8 +311,12 @@ test.describe("UI: администрирование и разграничен�
           break;
         }
         const previousPage = await admin.usersPageText();
+        const previousFirstRow = await admin.userRows().first().getAttribute("data-testid");
         await admin.usersNextPage();
         await expect.poll(() => admin.usersPageText()).not.toBe(previousPage);
+        await expect
+          .poll(() => admin.userRows().first().getAttribute("data-testid"))
+          .not.toBe(previousFirstRow);
       }
       expect(foundId, "созданный пользователь должен быть найден в списке").not.toBeNull();
       const id = foundId as number;

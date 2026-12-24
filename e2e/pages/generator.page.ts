@@ -167,79 +167,96 @@ export class GeneratorPage extends BasePage {
     return this.page.locator('[data-testid^="generator-cooldown-item-"]');
   }
 
-  async open(): Promise<void> {
+  async open(): Promise<this> {
     await this.goto("/generator");
+    return this;
   }
 
   /** Дождаться, пока справочники загрузятся и кнопка генерации станет активной. */
-  async waitForReady(): Promise<void> {
+  async waitForReady(): Promise<this> {
     await this.submitButton.waitFor({ state: "visible" });
     await this.page.waitForFunction(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-testid="generator-submit"]');
       return Boolean(button && !button.disabled);
     });
+    return this;
   }
 
-  async selectMuscle(slug: string): Promise<void> {
+  async selectMuscle(slug: string): Promise<this> {
     await this.muscleChip(slug).click();
+    return this;
   }
 
-  async selectMuscles(slugs: string[]): Promise<void> {
+  async selectMuscles(slugs: string[]): Promise<this> {
     for (const slug of slugs) {
       await this.selectMuscle(slug);
     }
+    return this;
   }
 
-  async setDuration(minutes: string | number): Promise<void> {
+  async setDuration(minutes: string | number): Promise<this> {
     await this.durationInput.fill(String(minutes));
+    return this;
   }
 
-  async selectLevel(level: string): Promise<void> {
+  async selectLevel(level: string): Promise<this> {
     await this.levelSelect.selectOption(level);
+    return this;
   }
 
-  async chooseEquipmentMode(mode: EquipmentMode): Promise<void> {
+  async chooseEquipmentMode(mode: EquipmentMode): Promise<this> {
     await this.equipmentMode(mode).check();
+    return this;
   }
 
-  async chooseInjuriesMode(mode: InjuriesMode): Promise<void> {
+  async chooseInjuriesMode(mode: InjuriesMode): Promise<this> {
     await this.injuriesMode(mode).check();
+    return this;
   }
 
-  async toggleEquipment(slug: string): Promise<void> {
+  async toggleEquipment(slug: string): Promise<this> {
     await this.equipmentChip(slug).click();
+    return this;
   }
 
-  async toggleInjury(slug: string): Promise<void> {
+  async toggleInjury(slug: string): Promise<this> {
     await this.injuryChip(slug).click();
+    return this;
   }
 
-  async submit(): Promise<void> {
+  async submit(): Promise<this> {
     await this.submitButton.click();
+    return this;
   }
 
-  async resetForm(): Promise<void> {
+  async resetForm(): Promise<this> {
     await this.resetButton.click();
+    return this;
   }
 
-  async openXaiForPlanItem(itemId: number): Promise<void> {
+  async openXaiForPlanItem(itemId: number): Promise<this> {
     await this.planXaiButton(itemId).click();
+    return this;
   }
 
-  async closeXaiByButton(): Promise<void> {
+  async closeXaiByButton(): Promise<this> {
     await this.xaiModalClose.click();
+    return this;
   }
 
-  async closeXaiByOk(): Promise<void> {
+  async closeXaiByOk(): Promise<this> {
     await this.xaiModalOk.click();
+    return this;
   }
 
-  async pressEscape(): Promise<void> {
+  async pressEscape(): Promise<this> {
     await this.page.keyboard.press("Escape");
+    return this;
   }
 
-  async waitForPlan(): Promise<void> {
+  async waitForPlan(): Promise<this> {
     await this.planItems().first().waitFor({ state: "visible" });
+    return this;
   }
 
   async planItemIds(): Promise<number[]> {

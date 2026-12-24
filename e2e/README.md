@@ -146,6 +146,7 @@ Linux-эталоны генерируются и коммитятся автом
 
 - **Page Objects** (`pages/*.page.ts`) содержат только локаторы (семантические: `data-testid`,
   ARIA-роли, label) и методы-действия/чтения состояния. Никаких `expect` внутри POM.
+  Действия и навигация реализуют **Fluent Interface** (см. ниже).
 - **Assertions** находятся только в `tests/**/*.spec.ts`.
 - **Фикстуры** (`fixtures/test.ts`):
   - `api` — изолированный `APIRequestContext` (`ApiClient`) для подготовки данных и проверки
@@ -164,6 +165,46 @@ Linux-эталоны генерируются и коммитятся автом
   `sleep` в тестах не используются. `prefers-reduced-motion: reduce` включён в конфиге.
 - **Селекторы**: стабильные `data-testid` из `AI-Coach-web/docs/test-ids.md`, роли и тексты —
   для пользовательских сообщений и ссылок.
+
+### Fluent Interface в Page Object
+
+Методы, инициирующие навигацию или существенное изменение состояния, возвращают не `void`,
+а объект, пригодный для продолжения работы:
+
+- **Та же страница** — `Promise<this>`: `open()`, `search()`, `selectFilter()`, `resetFilters()`,
+  `nextPage()`/`prevPage()`, `selectMuscle()`, `setDuration()`, `submit()`, `rate()`, `skip()`,
+  `replace()`, `save()`, `openTab()`, `applyAuditFilters()` и т.д. Возвращённый объект можно
+  сохранить или продолжить цепочку вызовов.
+- **Переход на другую страницу** — соответствующий Page Object:
+  `AppShell.logout(): Promise<LoginPage>`, `AppShell.openAdminFromHeader(): Promise<AdminPage>`,
+  `LoginPage.goToRegister(): Promise<RegisterPage>`, `WorkoutPage.complete(): Promise<HistoryPage>`,
+  `HistoryPage.openWorkout(): Promise<WorkoutPage>`.
+- **Неоднозначный переход** — `Promise<this>`: например, `LoginPage.login()` и
+  `RegisterPage.register()` могут завершиться ошибкой валидации/401/409/429 и оставить пользователя
+  на исходной форме, поэтому метод возвращает текущий Page Object; после успеха используйте
+  `waitForPath()`/`waitForURL` и ассерты.
+- **Read-only методы** (`statusText()`, `cardTitles()`, `errorText()`, `isVisible()` и т.п.)
+  не менялись и возвращают прочитанное значение/состояние.
+
+Примеры:
+
+```ts
+// Цепочка действий на одной странице (каждая операция возвращает this).
+const catalog = new CatalogPage(page);
+await catalog
+  .open()
+  .then((pageObject) => pageObject.search("press"))
+  .then((pageObject) => pageObject.selectFilter("level", "Beginner"))
+  .then((pageObject) => pageObject.resetFilters());
+
+// Переход возвращает следующий Page Object.
+const history = await workoutPage.complete();
+await history.waitForPath(/\/history$/);
+await expect(history.cards.first()).toBeVisible();
+
+const loginPage = await shell.logout();
+await loginPage.waitForPath(/\/login(\?.*)?$/);
+```
 
 ## 8. Проекты Playwright
 

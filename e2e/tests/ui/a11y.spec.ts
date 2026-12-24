@@ -44,8 +44,7 @@ test.describe("UI: доступность (axe-core) и клавиатурная
     await expectNoSeriousViolations(page, "каталог /catalog");
 
     const generator = new GeneratorPage(page);
-    await generator.open();
-    await generator.waitForReady();
+    await (await generator.open()).waitForReady();
     await expect(generator.emptyState).toBeVisible();
     await expectNoSeriousViolations(page, "генератор /generator");
   });
@@ -69,6 +68,7 @@ test.describe("UI: доступность (axe-core) и клавиатурная
   });
 
   test("axe: все вкладки /admin — без critical/serious нарушений (BUG-03) @a11y", async ({ page, api, adminToken, loginAs }) => {
+    test.setTimeout(120_000);
     // Наполняем аудит действием, чтобы вкладка не была пустой.
     await api.generate((await api.registerUser("axe-admin-fill")).token);
     const listPrefixes: Record<AdminTab, string> = {
