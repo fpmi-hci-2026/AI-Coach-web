@@ -279,7 +279,7 @@ docker compose ps
           <AlertTriangle size={18} aria-hidden="true" />
           <span>
             Ваш числовой ID пользователя показан в{" "}
-            <Link href="/profile" className="text-link">
+            <Link prefetch={false} href="/profile" className="text-link">
               профиле
             </Link>{" "}
             (сейчас: <strong data-testid="assistant-user-id">{userIdHint}</strong>). В аргументах

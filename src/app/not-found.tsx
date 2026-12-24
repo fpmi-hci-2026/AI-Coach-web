@@ -7,7 +7,7 @@ export default function NotFound() {
       <SearchX size={40} aria-hidden="true" />
       <h1>Страница не найдена</h1>
       <p>Возможно, адрес введён с опечаткой или страница была перемещена.</p>
-      <Link href="/" className="btn btn-primary">
+      <Link prefetch={false} href="/" className="btn btn-primary">
         На главную
       </Link>
     </main>

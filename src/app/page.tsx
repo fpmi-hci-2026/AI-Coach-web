@@ -30,18 +30,18 @@ export default function HomePage() {
     <div className="landing">
       <header className="landing-header">
         <div className="landing-header__inner">
-          <Link href="/" className="brand" aria-label="AI Coach — на главную">
+          <Link prefetch={false} href="/" className="brand" aria-label="AI Coach — на главную">
             <span className="brand__icon" aria-hidden="true">
               <BrandMark size={34} />
             </span>
             <span className="brand__text">AI Coach</span>
           </Link>
           <nav className="landing-nav" aria-label="Вход и регистрация">
-            <Link href="/login" className="btn btn-secondary btn-sm" data-testid="home-login-link">
+            <Link prefetch={false} href="/login" className="btn btn-secondary btn-sm" data-testid="home-login-link">
               <LogIn size={16} aria-hidden="true" />
               <span>Войти</span>
             </Link>
-            <Link href="/register" className="btn btn-primary btn-sm" data-testid="home-register-link">
+            <Link prefetch={false} href="/register" className="btn btn-primary btn-sm" data-testid="home-register-link">
               <UserPlus size={16} aria-hidden="true" />
               <span>Регистрация</span>
             </Link>
@@ -59,11 +59,11 @@ export default function HomePage() {
             упражнение можно изучить в каталоге и понять, почему оно рекомендовано.
           </p>
           <div className="hero__actions">
-            <Link href="/register" className="btn btn-primary btn-lg" data-testid="home-start-link">
+            <Link prefetch={false} href="/register" className="btn btn-primary btn-lg" data-testid="home-start-link">
               <UserPlus size={20} aria-hidden="true" />
               <span>Начать бесплатно</span>
             </Link>
-            <Link href="/catalog" className="btn btn-secondary btn-lg" data-testid="home-catalog-link">
+            <Link prefetch={false} href="/catalog" className="btn btn-secondary btn-lg" data-testid="home-catalog-link">
               <Search size={20} aria-hidden="true" />
               <span>Открыть каталог</span>
             </Link>

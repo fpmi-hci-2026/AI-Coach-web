@@ -50,7 +50,7 @@ export function ProtectedRoute({ children, role }: ProtectedRouteProps) {
           Этот раздел доступен только пользователям с ролью «{role}». Ваша текущая роль — «
           {user.role}».
         </p>
-        <Link href="/catalog" className="btn btn-primary" data-testid="forbidden-home-link">
+        <Link prefetch={false} href="/catalog" className="btn btn-primary" data-testid="forbidden-home-link">
           Вернуться в каталог
         </Link>
       </main>

@@ -59,7 +59,7 @@ export function ResetPasswordForm({ initialToken = "" }: ResetPasswordFormProps)
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
+        <Link prefetch={false} href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
             <BrandMark size={34} />
           </span>
@@ -81,7 +81,7 @@ export function ResetPasswordForm({ initialToken = "" }: ResetPasswordFormProps)
             <p className="field-hint">
               Войдите с новым паролем. Если вы не запрашивали сброс, обратитесь к администратору.
             </p>
-            <Link href="/login" className="btn btn-primary btn-block btn-lg" data-testid="reset-login-link">
+            <Link prefetch={false} href="/login" className="btn btn-primary btn-block btn-lg" data-testid="reset-login-link">
               <LogIn size={18} aria-hidden="true" />
               <span>Войти с новым паролем</span>
             </Link>
@@ -205,12 +205,12 @@ export function ResetPasswordForm({ initialToken = "" }: ResetPasswordFormProps)
 
         <p className="auth-card__footer">
           Нужен новый токен?{" "}
-          <Link href="/forgot-password" className="text-link" data-testid="reset-forgot-link">
+          <Link prefetch={false} href="/forgot-password" className="text-link" data-testid="reset-forgot-link">
             Запросить сброс
           </Link>
         </p>
         <p className="auth-card__footer auth-card__footer--secondary">
-          <Link href="/login" className="text-link" data-testid="reset-login-back-link">
+          <Link prefetch={false} href="/login" className="text-link" data-testid="reset-login-back-link">
             Вернуться ко входу
           </Link>
         </p>

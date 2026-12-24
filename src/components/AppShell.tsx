@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="app-header">
         <div className="app-header__inner">
-          <Link href="/catalog" className="brand" aria-label="AI Coach — на главную каталога">
+          <Link prefetch={false} href="/catalog" className="brand" aria-label="AI Coach — на главную каталога">
             <span className="brand__icon" aria-hidden="true">
               <BrandMark size={34} />
             </span>
@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
               return (
-                <Link
+                <Link prefetch={false}
                   key={item.href}
                   href={item.href}
                   className={`nav-link${isActive(item.href) ? " nav-link--active" : ""}`}
@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
             {user?.role === "admin" ? (
-              <Link
+              <Link prefetch={false}
                 href="/admin"
                 className={`nav-link${isActive("/admin") ? " nav-link--active" : ""}`}
                 aria-current={isActive("/admin") ? "page" : undefined}
@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="app-header__user">
             {user?.role === "admin" ? (
-              <Link
+              <Link prefetch={false}
                 href="/admin"
                 className={`icon-link admin-header-link${isActive("/admin") ? " icon-link--active" : ""}`}
                 aria-label="Администрирование"
@@ -124,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
           return (
-            <Link
+            <Link prefetch={false}
               key={item.href}
               href={item.href}
               className={`mobile-nav__link${isActive(item.href) ? " mobile-nav__link--active" : ""}`}

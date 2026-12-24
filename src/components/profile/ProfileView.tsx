@@ -319,16 +319,16 @@ export function ProfileView() {
 
           <div className="profile-links">
             {displayed?.role === "admin" ? (
-              <Link href="/admin" className="btn btn-secondary" data-testid="profile-admin-link">
+              <Link prefetch={false} href="/admin" className="btn btn-secondary" data-testid="profile-admin-link">
                 <Settings size={18} aria-hidden="true" />
                 <span>Администрирование</span>
               </Link>
             ) : null}
-            <Link href="/assistant" className="btn btn-secondary" data-testid="profile-assistant-link">
+            <Link prefetch={false} href="/assistant" className="btn btn-secondary" data-testid="profile-assistant-link">
               <Bot size={18} aria-hidden="true" />
               <span>ИИ-помощник (MCP)</span>
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/forgot-password"
               className="btn btn-secondary"
               data-testid="profile-password-reset-link"

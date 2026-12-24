@@ -285,7 +285,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
           <AlertTriangle size={32} aria-hidden="true" />
           <h1>Некорректная ссылка на тренировку</h1>
           <p>Идентификатор тренировки должен быть положительным целым числом.</p>
-          <Link href="/history" className="btn btn-primary">
+          <Link prefetch={false} href="/history" className="btn btn-primary">
             Перейти в историю
           </Link>
         </div>
@@ -321,7 +321,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
               <RotateCcw size={18} aria-hidden="true" />
               <span>Повторить загрузку</span>
             </button>
-            <Link href="/history" className="btn btn-secondary" data-testid="workout-error-history-link">
+            <Link prefetch={false} href="/history" className="btn btn-secondary" data-testid="workout-error-history-link">
               В историю
             </Link>
           </div>
@@ -334,7 +334,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
     <div className="container workout-view" data-testid="workout-page">
       <header className="page-header workout-header">
         <div>
-          <Link href="/history" className="back-link" data-testid="workout-back-link">
+          <Link prefetch={false} href="/history" className="back-link" data-testid="workout-back-link">
             <ArrowLeft size={18} aria-hidden="true" />
             <span>К истории тренировок</span>
           </Link>
@@ -358,7 +358,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
           <Dumbbell size={32} aria-hidden="true" />
           <h2>В тренировке нет упражнений</h2>
           <p>Сгенерируйте новый план в генераторе или вернитесь в историю.</p>
-          <Link href="/generator" className="btn btn-primary">
+          <Link prefetch={false} href="/generator" className="btn btn-primary">
             К генератору
           </Link>
         </div>
@@ -656,7 +656,7 @@ export function WorkoutExecutionView({ workoutId }: WorkoutExecutionViewProps) {
                 <CheckCircle2 size={20} aria-hidden="true" />
                 <span>Завершить тренировку</span>
               </button>
-              <Link
+              <Link prefetch={false}
                 href="/history"
                 className="btn btn-secondary btn-block"
                 data-testid="workout-history-link"

@@ -53,7 +53,7 @@ export function LoginForm() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
+        <Link prefetch={false} href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
             <BrandMark size={34} />
           </span>
@@ -122,7 +122,7 @@ export function LoginForm() {
           </div>
 
           <p className="auth-card__helper">
-            <Link href="/forgot-password" className="text-link" data-testid="login-forgot-link">
+            <Link prefetch={false} href="/forgot-password" className="text-link" data-testid="login-forgot-link">
               Забыли пароль?
             </Link>
           </p>
@@ -140,7 +140,7 @@ export function LoginForm() {
 
         <p className="auth-card__footer">
           Нет учётной записи?{" "}
-          <Link href="/register" className="text-link" data-testid="login-register-link">
+          <Link prefetch={false} href="/register" className="text-link" data-testid="login-register-link">
             Зарегистрироваться
           </Link>
         </p>

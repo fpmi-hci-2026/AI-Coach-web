@@ -335,7 +335,7 @@ export function HistoryView() {
             <History size={32} aria-hidden="true" />
             <h2>История пока пуста</h2>
             <p>Сгенерируйте первую тренировку — она автоматически сохранится здесь.</p>
-            <Link href="/generator" className="btn btn-primary" data-testid="history-empty-generator-link">
+            <Link prefetch={false} href="/generator" className="btn btn-primary" data-testid="history-empty-generator-link">
               <Sparkles size={18} aria-hidden="true" />
               <span>Создать программу</span>
             </Link>
@@ -363,7 +363,7 @@ export function HistoryView() {
                           <h3 className="history-card__title">Тренировка #{entry.id}</h3>
                         </div>
                         <div className="history-card__actions">
-                          <Link
+                          <Link prefetch={false}
                             href={`/workout/${entry.id}`}
                             className="btn btn-primary btn-sm"
                             data-testid={`history-open-${entry.id}`}

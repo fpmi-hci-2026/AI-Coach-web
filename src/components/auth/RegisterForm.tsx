@@ -55,7 +55,7 @@ export function RegisterForm() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
+        <Link prefetch={false} href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
             <BrandMark size={34} />
           </span>
@@ -165,7 +165,7 @@ export function RegisterForm() {
 
         <p className="auth-card__footer">
           Уже есть аккаунт?{" "}
-          <Link href="/login" className="text-link" data-testid="register-login-link">
+          <Link prefetch={false} href="/login" className="text-link" data-testid="register-login-link">
             Войти
           </Link>
         </p>

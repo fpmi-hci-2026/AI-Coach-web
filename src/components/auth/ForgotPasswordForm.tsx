@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
+        <Link prefetch={false} href="/" className="brand brand--centered" aria-label="AI Coach — на главную">
           <span className="brand__icon" aria-hidden="true">
             <BrandMark size={34} />
           </span>
@@ -128,7 +128,7 @@ export function ForgotPasswordForm() {
 
         {successDetail ? (
           <p className="auth-card__footer">
-            <Link href="/reset-password" className="btn btn-secondary btn-block" data-testid="forgot-confirm-link">
+            <Link prefetch={false} href="/reset-password" className="btn btn-secondary btn-block" data-testid="forgot-confirm-link">
               <KeyRound size={18} aria-hidden="true" />
               <span>Ввести токен и новый пароль</span>
             </Link>
@@ -137,13 +137,13 @@ export function ForgotPasswordForm() {
 
         <p className="auth-card__footer">
           Вспомнили пароль?{" "}
-          <Link href="/login" className="text-link" data-testid="forgot-login-link">
+          <Link prefetch={false} href="/login" className="text-link" data-testid="forgot-login-link">
             Войти
           </Link>
         </p>
         <p className="auth-card__footer auth-card__footer--secondary">
           Нет аккаунта?{" "}
-          <Link href="/register" className="text-link" data-testid="forgot-register-link">
+          <Link prefetch={false} href="/register" className="text-link" data-testid="forgot-register-link">
             Зарегистрироваться
           </Link>
         </p>

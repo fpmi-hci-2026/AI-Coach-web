@@ -289,6 +289,7 @@ export function GeneratorView() {
     "Intermediate",
     "Expert",
   ];
+  const isInitialLoading = metaLoading && !meta;
 
   return (
     <div className="container generator" data-testid="generator-page">
@@ -303,12 +304,19 @@ export function GeneratorView() {
 
       <div className="generator-layout">
         <form
-          className="card generator-form"
+          className={`card generator-form${isInitialLoading ? " generator-form--loading" : ""}`}
           onSubmit={handleSubmit}
           noValidate
           aria-label="Анкета генерации тренировки"
           data-testid="generator-form"
         >
+          {isInitialLoading ? (
+            <div className="loading-block" role="status" data-testid="generator-meta-loading">
+              <span className="spinner" aria-hidden="true" />
+              <span>Загружаем справочники…</span>
+            </div>
+          ) : (
+            <>
           {generateError ? (
             <div className="alert alert--error" role="alert" data-testid="generator-error">
               <AlertTriangle size={18} aria-hidden="true" />
@@ -331,13 +339,6 @@ export function GeneratorView() {
                   <span>Повторить</span>
                 </button>
               </div>
-            </div>
-          ) : null}
-
-          {metaLoading && !meta ? (
-            <div className="loading-block" role="status" data-testid="generator-meta-loading">
-              <span className="spinner" aria-hidden="true" />
-              <span>Загружаем справочники…</span>
             </div>
           ) : null}
 
@@ -646,8 +647,11 @@ export function GeneratorView() {
               <span>Сбросить анкету</span>
             </button>
           </div>
+            </>
+          )}
         </form>
 
+        {!isInitialLoading ? (
         <aside className="generator-aside" aria-label="Данные профиля и подсказки">
           <section className="card" data-testid="generator-profile-summary">
             <h2 className="card__title">
@@ -674,7 +678,7 @@ export function GeneratorView() {
                 <dd>{user?.injuries?.length ? user.injuries.join(", ") : "не заданы"}</dd>
               </div>
             </dl>
-            <Link href="/profile" className="btn btn-secondary btn-sm" data-testid="generator-profile-link">
+            <Link prefetch={false} href="/profile" className="btn btn-secondary btn-sm" data-testid="generator-profile-link">
               Изменить профиль
             </Link>
           </section>
@@ -688,7 +692,7 @@ export function GeneratorView() {
               <p className="card__text">
                 Сохранённый план #{lastWorkoutId} можно открыть и продолжить выполнение.
               </p>
-              <Link
+              <Link prefetch={false}
                 href={`/workout/${lastWorkoutId}`}
                 className="btn btn-secondary"
                 data-testid="generator-last-workout-link"
@@ -707,8 +711,10 @@ export function GeneratorView() {
             </span>
           </section>
         </aside>
+        ) : null}
       </div>
 
+      {!isInitialLoading ? (
       <section
         className="generator-result"
         aria-labelledby="generator-result-title"
@@ -732,7 +738,7 @@ export function GeneratorView() {
                 </h2>
               </div>
               <div className="result-actions">
-                <Link
+                <Link prefetch={false}
                   href={`/workout/${result.workout_id}`}
                   className="btn btn-primary btn-lg"
                   data-testid="generator-start-workout"
@@ -740,7 +746,7 @@ export function GeneratorView() {
                   <Play size={20} aria-hidden="true" />
                   <span>Начать выполнение</span>
                 </Link>
-                <Link href="/history" className="btn btn-secondary" data-testid="generator-history-link">
+                <Link prefetch={false} href="/history" className="btn btn-secondary" data-testid="generator-history-link">
                   <CalendarClock size={18} aria-hidden="true" />
                   <span>История</span>
                 </Link>
@@ -819,6 +825,7 @@ export function GeneratorView() {
           </div>
         ) : null}
       </section>
+      ) : null}
 
       {xaiExercise ? (
         <div
